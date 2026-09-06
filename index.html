@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#07090F"/>
+<title>Career Predictor AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Root ─────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090F;--bgMid:#0C1018;--bgLit:#111827;
+  --v:#7C3AED;--vL:#A78BFA;
+  --m:#00F5A0;--mD:#00C67F;
+  --a:#FFB547;--r:#FF5C8A;--b:#60A5FA;
+  --w:#F0F6FF;--mu:#64748B;
+  --br:rgba(255,255,255,0.07);
+  --gl:rgba(255,255,255,0.035);
+  --glH:rgba(255,255,255,0.065);
+}
+html,body{background:#030407;min-height:100vh;font-family:'DM Sans',sans-serif;color:var(--w);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:0}
+input,select,button,textarea{font-family:'DM Sans',sans-serif}
+select option{background:var(--bgLit);color:var(--w)}
+
+/* ── Outer wrapper ────────────────────────────────────────────────── */
+.outer{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,0.12) 0%,transparent 70%),#030407;
+  padding:32px 16px 60px}
+
+/* ── Phone shell ──────────────────────────────────────────────────── */
+.shell{
+  width:390px;min-height:844px;background:var(--bg);
+  border-radius:40px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.09),0 0 80px rgba(124,58,237,0.15),0 60px 160px rgba(0,0,0,0.9);
+}
+
+/* ── Screen ───────────────────────────────────────────────────────── */
+.screen{display:none;flex-direction:column;min-height:844px;position:relative;animation:fadeUp .3s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Scroll area ──────────────────────────────────────────────────── */
+.scroll{overflow-y:auto;flex:1;padding-bottom:110px}
+.scroll::-webkit-scrollbar{width:0}
+
+/* ── Aurora orb ───────────────────────────────────────────────────── */
+.aurora-wrap{position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:500px;height:500px;pointer-events:none;z-index:0}
+.a1{width:100%;height:100%;border-radius:50%;
+  background:conic-gradient(from 0deg,#7C3AED55,#00F5A018,#7C3AED55,#FF5C8A2A,#7C3AED55);
+  filter:blur(55px);animation:auroSpin 14s linear infinite}
+.a2{position:absolute;inset:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(157,107,255,0.28) 0%,transparent 70%);
+  filter:blur(24px);animation:auroPulse 4.5s ease-in-out infinite}
+@keyframes auroSpin{to{transform:rotate(360deg)}}
+@keyframes auroPulse{0%,100%{opacity:.55;transform:scale(.93)}50%{opacity:1;transform:scale(1.07)}}
+
+/* ── Typography ───────────────────────────────────────────────────── */
+.syne{font-family:'Syne',sans-serif}
+.w800{font-weight:800}
+.w700{font-weight:700}
+
+/* ── Glass card ───────────────────────────────────────────────────── */
+.gc{background:var(--gl);border:1px solid var(--br);border-radius:16px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .18s}
+.gc:hover{background:var(--glH)}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+.hdr{display:flex;align-items:center;gap:12px;padding:52px 22px 18px;position:relative;z-index:2;flex-shrink:0}
+.back-btn{width:38px;height:38px;border-radius:12px;background:var(--gl);border:1px solid var(--br);
+  display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;
+  transition:background .15s;user-select:none}
+.back-btn:hover{background:var(--glH)}
+.hdr-t{font-family:'Syne',sans-serif;font-weight:700;font-size:17px}
+.hdr-s{font-size:12px;color:var(--mu);margin-top:3px}
+
+/* ── Pills ────────────────────────────────────────────────────────── */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pv{background:rgba(124,58,237,.18);color:var(--vL);border:1px solid rgba(124,58,237,.32)}
+.pm{background:rgba(0,245,160,.12);color:var(--m);border:1px solid rgba(0,245,160,.28)}
+.pa{background:rgba(255,181,71,.14);color:var(--a);border:1px solid rgba(255,181,71,.28)}
+.pr{background:rgba(255,92,138,.12);color:var(--r);border:1px solid rgba(255,92,138,.28)}
+.pb{background:rgba(96,165,250,.14);color:var(--b);border:1px solid rgba(96,165,250,.28)}
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+.btn{display:block;width:calc(100% - 44px);margin:0 22px;padding:17px 20px;border-radius:16px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;
+  transition:transform .18s,box-shadow .18s,opacity .15s;position:relative;overflow:hidden;text-align:center}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.18) 0%,transparent 55%);pointer-events:none}
+.btn-v{background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 100%);color:#fff}
+.btn-v:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(124,58,237,.45)}
+.btn-v:active{transform:translateY(0)}
+.btn-m{background:linear-gradient(135deg,#00F5A0 0%,#00A86B 100%);color:#061010}
+.btn-m:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,245,160,.35)}
+.btn-ghost{background:var(--gl);color:var(--mu);border:1px solid var(--br)}
+.btn-ghost:hover{background:var(--glH);color:var(--w)}
+.btn:disabled{opacity:.32;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ── FAB sticky footer ────────────────────────────────────────────── */
+.fab{position:sticky;bottom:0;left:0;right:0;z-index:10;padding:14px 0 28px;
+  background:linear-gradient(to top,var(--bg) 55%,transparent);display:flex;flex-direction:column;gap:8px}
+
+/* ── Progress bar ─────────────────────────────────────────────────── */
+.prog-row{display:flex;align-items:center;gap:10px;padding:0 22px 4px;flex-shrink:0}
+.prog-track{flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.prog-fill{height:3px;border-radius:99px;background:linear-gradient(90deg,var(--v) 0%,var(--m) 100%);transition:width .5s ease}
+.prog-lbl{font-size:12px;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ── Section label ────────────────────────────────────────────────── */
+.sec-lbl{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu);padding:14px 22px 9px}
+
+/* ── Form fields ──────────────────────────────────────────────────── */
+.field-wrap{margin-bottom:14px;padding:0 22px}
+.field-label{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mu);text-transform:uppercase;margin-bottom:6px}
+.field-label .req{color:var(--r);margin-left:3px}
+.field-input{width:100%;padding:12px 14px;border-radius:12px;font-size:14px;background:rgba(255,255,255,.04);
+  border:1.5px solid var(--br);color:var(--w);outline:none;transition:border-color .15s}
+.field-input:focus{border-color:var(--v)}
+.field-input.err{border-color:var(--r)}
+.field-input::placeholder{color:var(--mu)}
+.field-select{width:100%;padding:12px 14px;border-radius:12px;font-size:14px;
+  background:var(--bgLit);border:1.5px solid var(--br);color:var(--w);
+  outline:none;cursor:pointer;transition:border-color .15s;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748B' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.field-select:focus{border-color:var(--v)}
+.field-select.err{border-color:var(--r)}
+.field-err{color:var(--r);font-size:11px;margin-top:4px;padding-left:2px}
+.field-row{display:flex;gap:10px;padding:0 22px;margin-bottom:14px}
+.field-row .field-wrap{padding:0;margin-bottom:0;flex:1}
+
+/* ── Skill tags ───────────────────────────────────────────────────── */
+.tag-wrap{display:flex;flex-wrap:wrap;gap:7px;padding:4px 22px 14px}
+.stag{padding:7px 13px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;
+  border:1.5px solid var(--br);background:var(--gl);color:var(--mu);transition:all .14s;user-select:none}
+.stag:hover{border-color:rgba(124,58,237,.4);color:var(--w)}
+.stag.on{background:rgba(124,58,237,.14)!important;border-color:var(--v)!important;color:var(--vL)!important}
+
+/* ── Proficiency dots ─────────────────────────────────────────────── */
+.pd{width:34px;height:34px;border-radius:9px;cursor:pointer;border:1.5px solid var(--br);background:var(--gl);
+  display:inline-flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;color:var(--mu);transition:all .14s;user-select:none}
+.pd.on{border-color:var(--m)!important;background:rgba(0,245,160,.12)!important;color:var(--m)!important}
+
+/* ── Prediction cards ─────────────────────────────────────────────── */
+.pred-card{margin:0 22px 11px;border-radius:18px;overflow:hidden;background:var(--gl);border:1.5px solid var(--br);cursor:pointer;transition:border-color .2s}
+.pred-card:hover{border-color:rgba(124,58,237,.35)}
+.pred-card.open{border-color:var(--v)!important}
+.pred-hdr{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.pred-num{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800}
+.pred-role{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;flex:1}
+.pred-conf{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.pred-body{padding:4px 16px 14px;border-top:1px solid var(--br)}
+.pred-expand{display:none}
+.pred-card.open .pred-expand{display:block}
+.cbar{height:4px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin:6px 16px 2px}
+.cbar-fill{height:4px;border-radius:99px;transition:width .8s ease}
+
+/* ── Stat mini cards ──────────────────────────────────────────────── */
+.stat-row{display:flex;gap:8px;margin:10px 0 6px}
+.stat-c{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--br);border-radius:14px;padding:12px 10px;text-align:center}
+.stat-v{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-k{font-size:10px;color:var(--mu);margin-top:3px;font-weight:500}
+
+/* ── Level bars ───────────────────────────────────────────────────── */
+.lbars{display:inline-flex;gap:3px}
+.lbar{width:15px;height:4px;border-radius:2px}
+
+/* ── Quiz options ─────────────────────────────────────────────────── */
+.qopt{display:flex;align-items:center;gap:12px;margin:0 22px 9px;padding:14px 16px;
+  background:var(--gl);border:1.5px solid var(--br);border-radius:14px;
+  font-size:14px;font-weight:500;color:var(--w);cursor:pointer;transition:all .14s}
+.qopt:hover{background:var(--glH);border-color:rgba(124,58,237,.4)}
+.qopt.sel{background:rgba(124,58,237,.12)!important;border-color:var(--v)!important}
+.qopt.right{background:rgba(0,245,160,.09)!important;border-color:var(--m)!important;color:var(--m)!important}
+.qopt.wrong{background:rgba(255,92,138,.09)!important;border-color:var(--r)!important;color:var(--r)!important}
+.qletter{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.07);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700}
+
+/* ── Question dots ────────────────────────────────────────────────── */
+.q-dots{display:flex;flex-wrap:wrap;gap:5px;padding:10px 22px}
+.qdot{width:28px;height:28px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:all .15s;border:1.5px solid var(--br);background:rgba(255,255,255,.05);color:var(--mu)}
+.qdot.current{background:rgba(124,58,237,.3);border-color:var(--v);color:var(--vL)}
+.qdot.answered{background:rgba(0,245,160,.12);border-color:var(--m);color:var(--m)}
+
+/* ── Phase card (syllabus) ────────────────────────────────────────── */
+.phase-c{margin:0 22px 11px;border-radius:18px;overflow:hidden;background:var(--gl);border:1px solid var(--br)}
+.phase-hdr{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid var(--br)}
+.phase-num{width:34px;height:34px;border-radius:11px;flex-shrink:0;background:rgba(124,58,237,.18);color:var(--vL);
+  display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px}
+.phase-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.phase-wk{font-size:12px;color:var(--mu);margin-top:3px}
+.phase-body{padding:12px 16px}
+
+/* ── Tab bar ──────────────────────────────────────────────────────── */
+.tabs{display:flex;border-bottom:1px solid var(--br);flex-shrink:0;padding:0 22px}
+.tab-btn{flex:1;text-align:center;padding:10px 4px;cursor:pointer;font-size:12px;font-weight:600;
+  color:var(--mu);border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab-btn.active{color:var(--vL);border-bottom-color:var(--v)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── Spinner ──────────────────────────────────────────────────────── */
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid rgba(124,58,237,.2);border-top-color:var(--v);animation:rotate .8s linear infinite;margin:0 auto}
+@keyframes rotate{to{transform:rotate(360deg)}}
+
+/* ── Ring SVG ─────────────────────────────────────────────────────── */
+.rings-row{display:flex;justify-content:space-around;padding:8px 22px 18px;background:linear-gradient(to bottom,rgba(124,58,237,.07),transparent)}
+
+/* ── Gap row ──────────────────────────────────────────────────────── */
+.gap-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--br)}
+.gap-row:last-child{border-bottom:none}
+.gap-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── Topic row ────────────────────────────────────────────────────── */
+.topic-row{padding:12px 16px;border-bottom:1px solid var(--br)}
+.topic-row:last-child{border-bottom:none}
+
+/* ── Hero score ───────────────────────────────────────────────────── */
+.score-hero{text-align:center;padding:16px 24px 20px;position:relative;overflow:hidden}
+
+/* ── Summary strip ────────────────────────────────────────────────── */
+.sum-strip{display:flex;gap:8px;padding:6px 22px 10px;flex-shrink:0;overflow-x:auto}
+.sum-chip{flex-shrink:0;padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid var(--br);border-radius:14px;text-align:center;min-width:70px}
+
+/* ── Confirm dialog ───────────────────────────────────────────────── */
+.confirm-box{margin:0 22px 12px;padding:16px;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3);border-radius:16px}
+
+/* ── Info box ─────────────────────────────────────────────────────── */
+.info-box{padding:13px 15px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:16px;margin-bottom:18px}
+.preview-box{padding:13px 15px;background:rgba(0,245,160,.07);border:1px solid rgba(0,245,160,.2);border-radius:14px;margin-bottom:14px}
+.err-box{padding:12px 14px;background:rgba(255,92,138,.1);border:1px solid rgba(255,92,138,.3);border-radius:12px;color:var(--r);font-size:13px;margin-bottom:12px}
+
+/* ── Why reasons ──────────────────────────────────────────────────── */
+.why-list{margin:0 22px 16px;border-radius:18px;overflow:hidden;background:var(--gl);border:1.5px solid rgba(0,245,160,.2)}
+.why-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--br);align-items:flex-start}
+.why-item:last-child{border-bottom:none}
+
+/* ── Utility ──────────────────────────────────────────────────────── */
+.safe{height:80px}
+.col-violet{color:#7C3AED} .col-vL{color:#A78BFA} .col-mint{color:#00F5A0}
+.col-amber{color:#FFB547} .col-rose{color:#FF5C8A} .col-blue{color:#60A5FA}
+.col-mu{color:#64748B} .col-w{color:#F0F6FF}
+.fz11{font-size:11px} .fz12{font-size:12px} .fz13{font-size:13px} .fz14{font-size:14px}
+.fw600{font-weight:600} .fw700{font-weight:700}
+.mt4{margin-top:4px} .mb6{margin-bottom:6px} .mb8{margin-bottom:8px} .mb12{margin-bottom:12px} .mb14{margin-bottom:14px}
+.lh16{line-height:1.6} .lh17{line-height:1.7}
+</style>
+</head>
+<body>
+<div class="outer">
+<div class="shell" id="app">
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 1 — ONBOARDING
+══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="s-onboard">
+  <div class="aurora-wrap"><div class="a1"></div><div class="a2"></div></div>
+  <div style="position:relative;z-index:1;padding-top:64px;text-align:center">
+    <div style="font-size:68px;line-height:1;filter:drop-shadow(0 0 50px rgba(124,58,237,.8));animation:auroPulse 3s ease-in-out infinite;margin-bottom:8px">🎯</div>
+    <div style="padding:0 28px">
+      <div class="syne w800" style="font-size:31px;line-height:1.18;margin-bottom:12px">
+        Know your career<br>
+        <span style="background:linear-gradient(120deg,#9D6BFF 0%,#00F5A0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent">before it starts.</span>
+      </div>
+      <div style="font-size:14px;color:var(--mu);line-height:1.75;margin-bottom:22px">
+        AI-powered career prediction + 20-question assessment + personalised syllabus for college students.
+      </div>
+    </div>
+    <div style="padding:0 22px;display:flex;flex-direction:column;gap:9px">
+      <div class="gc" style="display:flex;align-items:center;gap:14px;padding:12px 15px;text-align:left">
+        <div style="font-size:18px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(124,58,237,.15);flex-shrink:0">🎓</div>
+        <div><div style="font-weight:600;font-size:13px">Student Registration</div><div style="color:var(--mu);font-size:11.5px;margin-top:2px">Name, college, degree, graduation year</div></div>
+      </div>
+      <div class="gc" style="display:flex;align-items:center;gap:14px;padding:12px 15px;text-align:left">
+        <div style="font-size:18px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(124,58,237,.15);flex-shrink:0">🤖</div>
+        <div><div style="font-weight:600;font-size:13px">AI Career Prediction</div><div style="color:var(--mu);font-size:11.5px;margin-top:2px">ML model matches your skills to best career</div></div>
+      </div>
+      <div class="gc" style="display:flex;align-items:center;gap:14px;padding:12px 15px;text-align:left">
+        <div style="font-size:18px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(124,58,237,.15);flex-shrink:0">📝</div>
+        <div><div style="font-weight:600;font-size:13px">20-Question Assessment</div><div style="color:var(--mu);font-size:11.5px;margin-top:2px">Career-specific test → score, level, topics</div></div>
+      </div>
+      <div class="gc" style="display:flex;align-items:center;gap:14px;padding:12px 15px;text-align:left">
+        <div style="font-size:18px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(124,58,237,.15);flex-shrink:0">🗺️</div>
+        <div><div style="font-weight:600;font-size:13px">Personalised Roadmap</div><div style="color:var(--mu);font-size:11.5px;margin-top:2px">Syllabus tailored to your weaknesses</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:relative;z-index:1;padding:24px 0 36px;margin-top:auto">
+    <button class="btn btn-v" onclick="goTo('s-register')">Get Started →</button>
+    <div style="text-align:center;color:var(--mu);font-size:12px;margin-top:12px">Free · No account · Works on any device</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 2 — REGISTRATION
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-register">
+  <div class="hdr">
+    <div class="back-btn" onclick="goTo('s-onboard')">←</div>
+    <div><div class="hdr-t">Student Registration</div><div class="hdr-s">Step 1 of 5 · All fields required</div></div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:20%" id="prog-register"></div></div><div class="prog-lbl">1/5</div></div>
+  <div class="scroll" style="padding-top:8px">
+    <div style="padding:0 22px">
+      <div class="info-box">
+        <div style="font-size:13px;color:rgba(240,246,255,.85);line-height:1.65">🎓 Your academic background helps predict the most suitable career for your graduation year.</div>
+      </div>
+      <div class="field-wrap" style="padding:0">
+        <div class="field-label">Full Name<span class="req">*</span></div>
+        <input class="field-input" id="f-name" placeholder="e.g. Rakesh Sharma" oninput="clearErr('e-name')"/>
+        <div class="field-err" id="e-name"></div>
+      </div>
+      <div class="field-wrap" style="padding:0">
+        <div class="field-label">College / University<span class="req">*</span></div>
+        <input class="field-input" id="f-college" placeholder="e.g. Hindustan College of Arts & Science" oninput="clearErr('e-college')"/>
+        <div class="field-err" id="e-college"></div>
+      </div>
+      <div class="field-wrap" style="padding:0">
+        <div class="field-label">Degree<span class="req">*</span></div>
+        <select class="field-select" id="f-degree" onchange="onDegreeChange(this.value);clearErr('e-degree')">
+          <option value="">Select your degree</option>
+          <option>B.E</option><option>B.Tech</option><option>B.Sc</option><option>B.Sc (CS)</option>
+          <option>BCA</option><option>B.Com</option><option>MCA</option><option>M.Tech</option>
+          <option>M.Sc</option><option>MBA</option><option>Diploma</option><option value="Other">Other</option>
+        </select>
+        <div class="field-err" id="e-degree"></div>
+      </div>
+      <div id="degree-other-wrap" style="display:none;margin-top:8px">
+        <input class="field-input" id="f-degree-other" placeholder="Type your degree (e.g. B.Com, BBA…)"/>
+      </div>
+      <div class="field-wrap" style="padding:0;margin-top:14px">
+        <div class="field-label">Course / Branch<span class="req">*</span></div>
+        <select class="field-select" id="f-branch" onchange="onBranchChange(this.value);clearErr('e-branch')">
+          <option value="">Select your branch</option>
+          <option>Computer Science Engineering</option>
+          <option>Information Technology</option>
+          <option>Electronics and Communication Engineering</option>
+          <option>Electrical and Electronics Engineering</option>
+          <option>Mechanical Engineering</option>
+          <option>Civil Engineering</option>
+          <option>Artificial Intelligence and Machine Learning</option>
+          <option>Data Science</option>
+          <option>Cyber Security</option>
+          <option>Robotics and Automation</option>
+          <option>Chemical Engineering</option>
+          <option>Biotechnology</option>
+          <option value="Other">Other</option>
+        </select>
+        <div class="field-err" id="e-branch"></div>
+      </div>
+      <div id="branch-other-wrap" style="display:none;margin-top:8px;margin-bottom:14px">
+        <input class="field-input" id="f-branch-other" placeholder="Type your branch…"/>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <div style="flex:1">
+          <div class="field-label">Start Year<span class="req">*</span></div>
+          <select class="field-select" id="f-start-year" onchange="clearErr('e-startyear')">
+            <option value="">Started</option>
+            <option>2015</option><option>2016</option><option>2017</option><option>2018</option>
+            <option>2019</option><option>2020</option><option>2021</option><option>2022</option>
+            <option>2023</option><option>2024</option><option>2025</option>
+          </select>
+          <div class="field-err" id="e-startyear"></div>
+        </div>
+        <div style="flex:1">
+          <div class="field-label">Grad Year<span class="req">*</span></div>
+          <select class="field-select" id="f-grad-year" onchange="clearErr('e-gradyear')">
+            <option value="">Graduating</option>
+            <option>2025</option><option>2026</option><option>2027</option><option>2028</option>
+            <option>2029</option><option>2030</option><option>2031</option>
+          </select>
+          <div class="field-err" id="e-gradyear"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="field-label">Current Study Year<span class="req">*</span></div>
+        <select class="field-select" id="f-study-year" onchange="clearErr('e-studyyear')">
+          <option value="">Which year are you in?</option>
+          <option value="1">1st Year</option><option value="2">2nd Year</option>
+          <option value="3">3rd Year</option><option value="4">4th Year</option>
+        </select>
+        <div class="field-err" id="e-studyyear"></div>
+      </div>
+
+      <div class="preview-box" id="reg-preview" style="display:none;margin-top:16px">
+        <div style="font-size:11px;color:var(--m);font-weight:700;margin-bottom:6px;letter-spacing:1px">PROFILE PREVIEW</div>
+        <div id="preview-content" style="font-size:13px;color:var(--w);line-height:1.8"></div>
+      </div>
+      <div class="err-box" id="e-api-reg" style="display:none"></div>
+    </div>
+    <div class="safe"></div>
+  </div>
+  <div class="fab"><button class="btn btn-v" id="reg-btn" onclick="submitRegistration()">Continue to Skills →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 3 — SKILL PICKER
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-skills">
+  <div class="hdr">
+    <div class="back-btn" onclick="goTo('s-register')">←</div>
+    <div><div class="hdr-t">Your Skills</div><div class="hdr-s" id="skill-sub">Tap to select · tap again to set level</div></div>
+    <div class="pill pm" id="skill-count-pill" style="margin-left:auto;display:none"></div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:40%"></div></div><div class="prog-lbl">2/5</div></div>
+  <div class="scroll">
+    <!-- Active proficiency setter -->
+    <div class="gc" id="prof-setter" style="display:none;margin:4px 22px 14px;padding:15px">
+      <div style="font-size:13px;color:var(--mu);margin-bottom:10px;font-weight:600">Set level for: <span id="active-skill-name" style="color:var(--w)"></span></div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <div class="pd" onclick="setProf(1)" id="pd1">1</div>
+        <div class="pd" onclick="setProf(2)" id="pd2">2</div>
+        <div class="pd" onclick="setProf(3)" id="pd3">3</div>
+        <div class="pd" onclick="setProf(4)" id="pd4">4</div>
+        <div class="pd" onclick="setProf(5)" id="pd5">5</div>
+        <div id="prof-label" style="margin-left:8px;font-size:13px;font-weight:600;color:var(--m)">Intermediate</div>
+      </div>
+    </div>
+    <!-- Selected chips -->
+    <div id="selected-skills-wrap" style="display:none;padding:0 22px 12px">
+      <div class="sec-lbl" style="padding:0 0 8px">SELECTED</div>
+      <div id="selected-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <!-- Categories -->
+    <div id="skill-categories"></div>
+    <div class="safe"></div>
+  </div>
+  <div class="fab"><button class="btn btn-v" id="skills-btn" disabled onclick="runPrediction()">Select at least 2 skills</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 4 — LOADING
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-loading">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:20px;padding:40px;position:relative">
+    <div class="aurora-wrap" style="top:-80px;opacity:.7"><div class="a1"></div><div class="a2"></div></div>
+    <div style="position:relative;z-index:1;width:80px;height:80px">
+      <div class="spin" style="margin:22px auto"></div>
+    </div>
+    <div class="syne w700" id="load-text" style="font-size:16px;text-align:center;position:relative;z-index:1">Predicting your career with AI…</div>
+    <div style="color:var(--mu);font-size:13px;text-align:center;position:relative;z-index:1">Running XGBoost + Random Forest<br>across 14 job roles…</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 5 — PREDICTION RESULTS
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-prediction">
+  <div class="hdr">
+    <div class="back-btn" onclick="goTo('s-skills')">←</div>
+    <div><div class="hdr-t">Career Prediction</div><div class="hdr-s" id="pred-sub"></div></div>
+    <div class="pill pm" style="margin-left:auto">AI ✓</div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:60%"></div></div><div class="prog-lbl">3/5</div></div>
+  <div class="scroll">
+    <div class="rings-row" id="pred-rings"></div>
+    <div style="margin:0 22px 16px;padding:18px;background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(0,245,160,.04));border:1.5px solid rgba(124,58,237,.35);border-radius:20px" id="best-career-card"></div>
+    <div class="sec-lbl">💡 WHY THIS CAREER SUITS YOU</div>
+    <div class="why-list" id="why-list"></div>
+    <div class="sec-lbl">ALL CAREER MATCHES</div>
+    <div id="all-preds"></div>
+    <div style="margin:4px 22px 0;padding:14px 16px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.2);border-radius:16px">
+      <div style="font-size:13px;color:rgba(240,246,255,.8);line-height:1.65">
+        📝 Next: Take the 20-question assessment to verify your level and get a personalised roadmap.
+      </div>
+    </div>
+    <div class="safe"></div>
+  </div>
+  <div class="fab"><button class="btn btn-m" id="start-test-btn" onclick="startCareerTest()">Take the Career Test →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 6 — 20-QUESTION CAREER TEST
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-test">
+  <div class="hdr">
+    <div class="back-btn" onclick="goTo('s-prediction')">←</div>
+    <div><div class="hdr-t" id="test-title">Career Test</div><div class="hdr-s" id="test-sub"></div></div>
+    <div class="pill pv" id="test-count-pill" style="margin-left:auto">0/20</div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" id="test-prog-fill" style="width:0%"></div></div><div class="prog-lbl" id="test-prog-lbl">0%</div></div>
+  <div style="padding:12px 22px 16px;flex-shrink:0">
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap">
+      <div class="pill pv fz11" id="q-topic-pill"></div>
+      <div style="color:var(--mu);font-size:12px" id="q-diff-stars"></div>
+      <div style="color:var(--mu);font-size:12px;margin-left:auto">1 mark</div>
+    </div>
+    <div class="syne w700" id="q-text" style="font-size:16px;line-height:1.55"></div>
+  </div>
+  <div class="scroll">
+    <div id="q-options"></div>
+    <div class="q-dots" id="q-dots"></div>
+    <div class="confirm-box" id="confirm-box" style="display:none">
+      <div style="font-size:14px;font-weight:600;color:var(--a);margin-bottom:8px" id="confirm-msg">⚠️ Unanswered questions</div>
+      <div style="font-size:13px;color:rgba(240,246,255,.8);margin-bottom:12px">Unanswered questions score 0. Submit anyway?</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="document.getElementById('confirm-box').style.display='none'" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--br);color:var(--mu);cursor:pointer;font-size:13px">Go Back</button>
+        <button onclick="doSubmitTest()" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,181,71,.2);border:1px solid rgba(255,181,71,.4);color:var(--a);cursor:pointer;font-size:13px;font-weight:700">Submit Anyway</button>
+      </div>
+    </div>
+    <div class="safe"></div>
+  </div>
+  <div class="fab">
+    <div style="display:flex;gap:8px;padding:0 22px">
+      <button id="prev-btn" onclick="prevQ()" style="flex:1;padding:15px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--br);color:var(--w);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:14px">← Prev</button>
+      <button id="next-btn" onclick="nextQ()" class="btn btn-v" style="flex:2;margin:0;padding:15px">Next →</button>
+      <button id="submit-btn" onclick="handleSubmitTest()" class="btn btn-m" style="flex:2;margin:0;padding:15px;display:none">Submit Test ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 7 — TEST RESULTS
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-results">
+  <div class="hdr" style="padding-bottom:10px">
+    <div><div class="hdr-t" id="results-career-title"></div><div class="hdr-s">Assessment Results</div></div>
+    <div class="pill pm" style="margin-left:auto">Completed ✓</div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:80%"></div></div><div class="prog-lbl">4/5</div></div>
+  <div class="scroll">
+    <div class="score-hero" id="score-hero">
+      <div class="aurora-wrap" style="top:-130px;opacity:.5"><div class="a1"></div><div class="a2"></div></div>
+    </div>
+    <div style="margin:0 22px 14px;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--br);border-radius:16px">
+      <div class="stat-row" id="score-stats"></div>
+    </div>
+    <div class="sec-lbl">📊 TOPIC-WISE PERFORMANCE</div>
+    <div style="margin:0 22px 14px;border-radius:18px;overflow:hidden;background:var(--gl);border:1px solid var(--br)" id="topic-list"></div>
+    <div style="display:flex;gap:10px;padding:0 22px 14px" id="strengths-weaknesses"></div>
+    <div class="safe"></div>
+  </div>
+  <div class="fab"><button class="btn btn-v" onclick="goTo('s-dashboard')">View My Learning Roadmap →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 8 — CAREER DASHBOARD
+══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="s-dashboard">
+  <div class="hdr" style="padding-bottom:8px">
+    <div><div class="hdr-t">Career Dashboard</div><div class="hdr-s" id="dash-sub"></div></div>
+    <div class="pill pm" style="margin-left:auto">Complete ✓</div>
+  </div>
+  <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:100%"></div></div><div class="prog-lbl">5/5</div></div>
+  <div class="sum-strip" id="dash-strip"></div>
+  <div class="tabs">
+    <div class="tab-btn active" onclick="switchTab('roadmap',this)">📚 Roadmap</div>
+    <div class="tab-btn" onclick="switchTab('market',this)">📊 Market</div>
+    <div class="tab-btn" onclick="switchTab('gaps',this)">🎯 Gaps</div>
+    <div class="tab-btn" onclick="switchTab('summary',this)">📋 Summary</div>
+  </div>
+  <div class="scroll">
+    <div class="tab-pane active" id="tab-roadmap"></div>
+    <div class="tab-pane" id="tab-market"></div>
+    <div class="tab-pane" id="tab-gaps"></div>
+    <div class="tab-pane" id="tab-summary"></div>
+    <div style="padding:4px 0 0"><button class="btn btn-ghost" onclick="restart()">Start New Assessment</button></div>
+    <div class="safe"></div>
+  </div>
+</div>
+
+</div><!-- .shell -->
+</div><!-- .outer -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════════
+const STATE = {
+  registration: null,
+  skills: {},        // {skill: proficiency}
+  activeSkill: null,
+  openCategory: 'Programming',
+  predictions: null,
+  testCareer: null,
+  questions: [],
+  answers: {},       // {questionId: selectedIndex}
+  currentQ: 0,
+  testResult: null,
+  syllabus: null,
+  outlook: null,
+};
+
+const API_BASE = 'http://localhost:8000';
+const USE_MOCK = true;  // true = use local engine (no backend needed) | false = try backend first
+
+// ═══════════════════════════════════════════════════════════════
+// MOCK DATA
+// ═══════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════
+// REAL CAREER PREDICTION ENGINE
+// Replaces all hardcoded MOCK_PREDS and mockQuestions()
+// ═══════════════════════════════════════════════════════════════
+
+// ── Career definitions: required skills with weights (1-3) ──────
+// weight 3 = core/critical, 2 = important, 1 = nice-to-have
+const CAREER_DEFINITIONS = {
+  'AI Engineer': {
+    market:{demand_3yr:9.7,demand_5yr:9.9,avg_salary_lpa:18,openings_monthly:9500,trend:'growing',top_companies:['Google','Sarvam AI','Microsoft','OpenAI','Krutrim']},
+    required:{
+      'Python':3,'Machine Learning':3,'Deep Learning':3,'NLP':2,'Statistics':2,
+      'Mathematics':2,'TensorFlow':2,'PyTorch':2,'AI Fundamentals':2,'Model Deployment':2,
+      'REST APIs':1,'Docker':1,'MLOps':1,'Data Preprocessing':1,
+    }
+  },
+  'ML Engineer': {
+    market:{demand_3yr:9.6,demand_5yr:9.8,avg_salary_lpa:17,openings_monthly:9000,trend:'growing',top_companies:['Amazon','Microsoft','Google','Sarvam AI','NVIDIA']},
+    required:{
+      'Python':3,'Machine Learning':3,'Deep Learning':3,'Scikit-learn':2,'Statistics':2,
+      'Mathematics':2,'TensorFlow':2,'PyTorch':2,'Data Preprocessing':2,'Model Evaluation':2,
+      'Pandas':1,'Docker':1,'MLOps':1,'REST APIs':1,
+    }
+  },
+  'Data Scientist': {
+    market:{demand_3yr:9.5,demand_5yr:9.7,avg_salary_lpa:14,openings_monthly:8500,trend:'growing',top_companies:['Amazon','Google','PhonePe','McKinsey','Ola']},
+    required:{
+      'Python':3,'Statistics':3,'Machine Learning':3,'SQL':2,'Data Analysis':2,
+      'Mathematics':2,'Pandas':2,'NumPy':2,'Data Visualization':2,'Tableau':1,
+      'Power BI':1,'Deep Learning':1,'R':1,'Business Intelligence':1,
+    }
+  },
+  'Data Analyst': {
+    market:{demand_3yr:8.5,demand_5yr:8.2,avg_salary_lpa:7.5,openings_monthly:12000,trend:'growing',top_companies:['Deloitte','KPMG','EY','PwC','Accenture']},
+    required:{
+      'SQL':3,'Excel':3,'Data Analysis':3,'Statistics':2,'Data Visualization':2,
+      'Python':2,'Power BI':2,'Tableau':2,'Data Cleaning':2,
+      'Business Intelligence':1,'Pandas':1,'ETL':1,
+    }
+  },
+  'Full Stack Developer': {
+    market:{demand_3yr:9.2,demand_5yr:9.0,avg_salary_lpa:12,openings_monthly:15000,trend:'growing',top_companies:['TCS','Infosys','Razorpay','Zepto','Swiggy']},
+    required:{
+      'JavaScript':3,'React':3,'Node.js':3,'HTML/CSS':2,'SQL':2,
+      'REST APIs':2,'Git':2,'TypeScript':1,'MongoDB':1,'PostgreSQL':1,
+      'Authentication':1,'Docker':1,'Deployment':1,'Next.js':1,
+    }
+  },
+  'Frontend Developer': {
+    market:{demand_3yr:8.8,demand_5yr:8.5,avg_salary_lpa:9,openings_monthly:11000,trend:'growing',top_companies:['Google','Meta','Flipkart','Swiggy','Razorpay']},
+    required:{
+      'HTML/CSS':3,'JavaScript':3,'React':3,'TypeScript':2,'CSS Grid/Flexbox':2,
+      'Git':2,'REST APIs':2,'Responsive Design':2,'Vue.js':1,'Angular':1,
+      'Next.js':1,'Performance Optimization':1,'Accessibility':1,
+    }
+  },
+  'Backend Developer': {
+    market:{demand_3yr:9.0,demand_5yr:8.8,avg_salary_lpa:10.5,openings_monthly:10000,trend:'growing',top_companies:['Amazon','Flipkart','CRED','Meesho','PhonePe']},
+    required:{
+      'Python':2,'Java':2,'Node.js':2,'SQL':3,'REST APIs':3,
+      'PostgreSQL':2,'MongoDB':2,'Git':2,'Authentication':2,'System Design':2,
+      'Docker':1,'Redis':1,'FastAPI':1,'Spring Boot':1,'Microservices':1,
+    }
+  },
+  'Cloud Engineer': {
+    market:{demand_3yr:9.4,demand_5yr:9.6,avg_salary_lpa:14,openings_monthly:10500,trend:'growing',top_companies:['AWS','Microsoft Azure','Google Cloud','Accenture','TCS']},
+    required:{
+      'AWS':3,'Cloud Computing':3,'Linux':3,'Docker':2,'Kubernetes':2,
+      'Networking':2,'Terraform':2,'CI/CD':2,'Azure':1,'GCP':1,
+      'Security':1,'Monitoring':1,'IAM':1,'Infrastructure as Code':1,
+    }
+  },
+  'DevOps Engineer': {
+    market:{demand_3yr:9.1,demand_5yr:8.9,avg_salary_lpa:12.5,openings_monthly:10000,trend:'growing',top_companies:['Netflix','Uber','Meesho','ShareChat','Razorpay']},
+    required:{
+      'Docker':3,'Kubernetes':3,'CI/CD':3,'Linux':3,'Git':2,
+      'Terraform':2,'AWS':2,'Monitoring':2,'Automation':2,'Networking':1,
+      'Python':1,'Ansible':1,'Security':1,'Cloud Computing':1,
+    }
+  },
+  'Cybersecurity Engineer': {
+    market:{demand_3yr:9.5,demand_5yr:9.8,avg_salary_lpa:13,openings_monthly:8000,trend:'growing',top_companies:['CISCO','Palo Alto','Wipro CyberSec','IBM Security','TCS Security']},
+    required:{
+      'Networking':3,'Linux':3,'Cybersecurity':3,'Ethical Hacking':2,'Cryptography':2,
+      'Web Security':2,'Penetration Testing':2,'Vulnerability Assessment':2,'SIEM':1,
+      'Incident Response':1,'Firewalls':1,'Network Security':1,'OWASP':1,'Risk Management':1,
+    }
+  },
+};
+
+// ── Skill name aliases — maps UI skill names to definition keys ──
+const SKILL_ALIASES = {
+  'Machine Learning':'Machine Learning','Deep Learning':'Deep Learning',
+  'Python':'Python','JavaScript':'JavaScript','TypeScript':'TypeScript',
+  'Java':'Java','C++':'C++','SQL':'SQL','R':'R','Go':'Go',
+  'React':'React','Vue.js':'Vue.js','Angular':'Angular','Next.js':'Next.js',
+  'HTML/CSS':'HTML/CSS','GraphQL':'GraphQL','Tailwind CSS':'HTML/CSS',
+  'Node.js':'Node.js','Django':'Python','FastAPI':'FastAPI','Spring Boot':'Spring Boot',
+  'Flask':'Python','REST APIs':'REST APIs','Microservices':'Microservices',
+  'NLP':'NLP','Computer Vision':'Deep Learning','TensorFlow':'TensorFlow','PyTorch':'PyTorch',
+  'Scikit-learn':'Scikit-learn','Hugging Face':'NLP',
+  'Pandas':'Pandas','Data Analysis':'Data Analysis','Statistics':'Statistics',
+  'Power BI':'Power BI','Tableau':'Tableau','Data Visualization':'Data Visualization',
+  'Spark':'Data Analysis','dbt':'SQL',
+  'Docker':'Docker','Kubernetes':'Kubernetes','CI/CD':'CI/CD','Linux':'Linux',
+  'Terraform':'Terraform','AWS':'AWS','Azure':'Azure','GCP':'GCP',
+  'Flutter':'Mobile','React Native':'JavaScript','Android (Java)':'Java','iOS (Swift)':'Mobile',
+  'PostgreSQL':'PostgreSQL','MongoDB':'MongoDB','Redis':'Redis','MySQL':'SQL','Cassandra':'SQL',
+  'Cybersecurity':'Cybersecurity','Networking':'Networking','Ethical Hacking':'Ethical Hacking','OWASP':'OWASP',
+  'Blockchain':'System Design','Git':'Git','System Design':'System Design','Agile/Scrum':'Git',
+  'Excel':'Excel','NumPy':'NumPy','Cloud Computing':'Cloud Computing',
+  'Cryptography':'Cryptography','Web Security':'Web Security',
+};
+
+// ── Market data for display ──────────────────────────────────────
+const MARKET_DATA = Object.fromEntries(
+  Object.entries(CAREER_DEFINITIONS).map(([role,def])=>[role,def.market])
+);
+
+// ── Core prediction function ─────────────────────────────────────
+function computeCareerPredictions(selectedSkills) {
+  // selectedSkills = {skillName: proficiency (1-5)}
+  // Normalize skills through aliases
+  const normalizedSkills = {};
+  Object.entries(selectedSkills).forEach(([skill, prof]) => {
+    const alias = SKILL_ALIASES[skill] || skill;
+    if (!normalizedSkills[alias] || normalizedSkills[alias] < prof) {
+      normalizedSkills[alias] = prof;
+    }
+  });
+
+  const results = [];
+
+  Object.entries(CAREER_DEFINITIONS).forEach(([role, def]) => {
+    const required = def.required;
+    let totalWeightedPossible = 0;
+    let totalWeightedEarned = 0;
+    let matchedSkills = [];
+    let gaps = [];
+
+    Object.entries(required).forEach(([reqSkill, weight]) => {
+      const maxProficiency = 5;
+      totalWeightedPossible += weight * maxProficiency;
+
+      // Check exact match and alias match
+      const userLevel = normalizedSkills[reqSkill] ||
+        Object.entries(selectedSkills).reduce((found, [sk, lv]) => {
+          if (found > 0) return found;
+          const alias = SKILL_ALIASES[sk] || sk;
+          return alias === reqSkill ? lv : 0;
+        }, 0);
+
+      totalWeightedEarned += weight * (userLevel || 0);
+
+      if (userLevel >= 3) {
+        matchedSkills.push({skill: reqSkill, level: userLevel, weight});
+      }
+      if (userLevel < (weight >= 3 ? 3 : weight >= 2 ? 2 : 1)) {
+        const priority = weight >= 3 ? 'critical' : weight >= 2 ? 'recommended' : 'optional';
+        const reqLevel = weight >= 3 ? 4 : weight >= 2 ? 3 : 2;
+        const gap = Math.max(0, reqLevel - (userLevel || 0));
+        if (gap > 0) {
+          gaps.push({
+            skill: reqSkill,
+            priority,
+            current_level: userLevel || 0,
+            required_level: reqLevel,
+            gap,
+            estimated_weeks: gap * (weight >= 3 ? 6 : 4),
+          });
+        }
+      }
+    });
+
+    const rawMatchPct = totalWeightedPossible > 0
+      ? (totalWeightedEarned / totalWeightedPossible) * 100
+      : 0;
+
+    // Confidence = match score scaled to make top role prominent
+    const matchScore = Math.round(rawMatchPct * 10) / 10;
+
+    results.push({
+      role,
+      _rawScore: rawMatchPct,
+      matchedSkills,
+      skill_gap: gaps.sort((a,b) => {
+        const po={critical:0,recommended:1,optional:2};
+        return po[a.priority]-po[b.priority];
+      }),
+      market: def.market,
+    });
+  });
+
+  // Sort by raw score
+  results.sort((a,b) => b._rawScore - a._rawScore);
+
+  // Scale confidence_pct: top gets higher display score, but based on actual skill match
+  // Add branch bonus from registration if available
+  const branch = STATE.registration?.course_branch || '';
+  const BRANCH_BONUS = {
+    'Computer Science Engineering': {'AI Engineer':5,'ML Engineer':5,'Full Stack Developer':4,'Backend Developer':4},
+    'Information Technology': {'Full Stack Developer':5,'Backend Developer':4,'Cloud Engineer':4,'DevOps Engineer':3},
+    'Artificial Intelligence and Machine Learning': {'AI Engineer':8,'ML Engineer':7,'Data Scientist':5},
+    'Data Science': {'Data Scientist':8,'Data Analyst':5,'ML Engineer':5},
+    'Cyber Security': {'Cybersecurity Engineer':10,'DevOps Engineer':3,'Cloud Engineer':3},
+    'Electronics and Communication Engineering': {'Cloud Engineer':3,'DevOps Engineer':3},
+    'Mechanical Engineering': {'Data Analyst':2},
+    'Civil Engineering': {'Data Analyst':2},
+  };
+  const bonuses = BRANCH_BONUS[branch] || {};
+
+  const ranked = results.map((r, idx) => {
+    const bonus = bonuses[r.role] || 0;
+    const boostedRaw = Math.min(99, r._rawScore + bonus);
+    // confidence_pct is the actual meaningful match %, not an artificial scale
+    const confidence_pct = Math.round(boostedRaw * 10) / 10;
+    const match_score = confidence_pct;
+
+    return {
+      rank: idx + 1,
+      role: r.role,
+      confidence_pct,
+      match_score,
+      demand_3yr: r.market.demand_3yr,
+      demand_5yr: r.market.demand_5yr,
+      avg_salary_lpa: r.market.avg_salary_lpa,
+      openings_monthly: r.market.openings_monthly,
+      trend: r.market.trend,
+      top_companies: r.market.top_companies,
+      skill_gap: r.skill_gap,
+      why_recommended: generateWhyReasons(r.role, r.matchedSkills, selectedSkills, branch, confidence_pct),
+    };
+  });
+
+  // Re-sort after bonus, re-rank
+  ranked.sort((a,b) => b.confidence_pct - a.confidence_pct);
+  ranked.forEach((r,i) => r.rank = i+1);
+  return ranked;
+}
+
+function generateWhyReasons(role, matchedSkills, selectedSkills, branch, confidence_pct) {
+  const reasons = [];
+  const BRANCH_ROLE_MAP = {
+    'Computer Science Engineering': ['AI Engineer','ML Engineer','Full Stack Developer','Backend Developer'],
+    'Artificial Intelligence and Machine Learning': ['AI Engineer','ML Engineer','Data Scientist'],
+    'Data Science': ['Data Scientist','Data Analyst','ML Engineer'],
+    'Cyber Security': ['Cybersecurity Engineer'],
+    'Information Technology': ['Full Stack Developer','Backend Developer','Cloud Engineer'],
+  };
+  const alignedRoles = BRANCH_ROLE_MAP[branch] || [];
+  if (alignedRoles.includes(role)) {
+    reasons.push({reason: `Your ${branch} background directly aligns with the ${role} role.`, factor:'branch_match'});
+  }
+  const strong = matchedSkills.filter(s=>s.level>=3).slice(0,3);
+  if (strong.length > 0) {
+    reasons.push({reason: `Strong proficiency in ${strong.map(s=>s.skill).join(', ')} — core requirements for ${role}.`, factor:'skill_strength'});
+  }
+  if (confidence_pct >= 50) {
+    reasons.push({reason: `Your skill profile matches ${confidence_pct.toFixed(1)}% of the requirements for ${role}.`, factor:'skill_strength'});
+  }
+  const mkt = CAREER_DEFINITIONS[role]?.market;
+  if (mkt && mkt.demand_3yr >= 9) {
+    reasons.push({reason: `${role} has a very high 3-year market demand of ${mkt.demand_3yr}/10 in India.`, factor:'market_demand'});
+  }
+  if (reasons.length === 0) {
+    reasons.push({reason: `Based on your skills and background, ${role} is your closest career match.`, factor:'skill_strength'});
+  }
+  return reasons;
+}
+
+
+
+// ═══════════════════════════════════════════════════════════════
+// REAL QUESTION BANK — 20+ real questions per career
+// All questions have real content, real options, real answers
+// ═══════════════════════════════════════════════════════════════
+const QUESTION_BANK = {
+  'AI Engineer': [
+    {id:'ai01',topic:'Python',difficulty:'Easy',question:'Which Python library provides multi-dimensional array support essential for AI computations?',options:['Requests','NumPy','Flask','BeautifulSoup'],answer:1,marks:1},
+    {id:'ai02',topic:'Machine Learning',difficulty:'Easy',question:'What is supervised learning?',options:['Learning without any data','Learning from labeled input-output pairs','Learning by clustering similar items','Learning by reinforcement rewards'],answer:1,marks:1},
+    {id:'ai03',topic:'Machine Learning',difficulty:'Easy',question:'Which of these is a classification algorithm?',options:['K-Means','Linear Regression','Random Forest','PCA'],answer:2,marks:1},
+    {id:'ai04',topic:'Deep Learning',difficulty:'Easy',question:'What is an artificial neural network inspired by?',options:['Computer circuits','The human brain','Database structures','Cloud systems'],answer:1,marks:1},
+    {id:'ai05',topic:'Statistics',difficulty:'Easy',question:'What does the mean of a dataset represent?',options:['The most common value','The middle value when sorted','The average of all values','The range of values'],answer:2,marks:1},
+    {id:'ai06',topic:'Machine Learning',difficulty:'Easy',question:'What is overfitting?',options:['Model performs poorly on training data','Model memorises training data but fails on new data','Model trains too slowly','Model uses too little data'],answer:1,marks:1},
+    {id:'ai07',topic:'Deep Learning',difficulty:'Easy',question:'What activation function outputs a value between 0 and 1?',options:['ReLU','Tanh','Sigmoid','Softmax'],answer:2,marks:1},
+    {id:'ai08',topic:'AI Fundamentals',difficulty:'Easy',question:'What is the purpose of a training dataset in machine learning?',options:['To evaluate the final model','To teach the model patterns and relationships','To deploy the model','To clean raw data'],answer:1,marks:1},
+    {id:'ai09',topic:'Machine Learning',difficulty:'Medium',question:'What technique splits data to evaluate model performance on unseen data?',options:['Feature scaling','Cross-validation','Gradient descent','Dropout'],answer:1,marks:1},
+    {id:'ai10',topic:'Statistics',difficulty:'Medium',question:'What is standard deviation a measure of?',options:['Average value','Most frequent value','Spread of data around the mean','Correlation between variables'],answer:2,marks:1},
+    {id:'ai11',topic:'Deep Learning',difficulty:'Medium',question:'What does dropout do in a neural network?',options:['Adds more neurons','Randomly disables neurons during training to prevent overfitting','Speeds up training','Normalizes inputs'],answer:1,marks:1},
+    {id:'ai12',topic:'Machine Learning',difficulty:'Medium',question:'Which metric is used to evaluate a regression model?',options:['Accuracy','F1 Score','Mean Squared Error','Recall'],answer:2,marks:1},
+    {id:'ai13',topic:'NLP',difficulty:'Medium',question:'What does tokenization do in NLP?',options:['Translates text','Splits text into individual words or tokens','Encrypts text','Summarises text'],answer:1,marks:1},
+    {id:'ai14',topic:'Deep Learning',difficulty:'Medium',question:'What is backpropagation in neural networks?',options:['Loading training data','Algorithm to compute gradients and update weights','Initializing model weights','Testing the model'],answer:1,marks:1},
+    {id:'ai15',topic:'AI Fundamentals',difficulty:'Medium',question:'What is transfer learning?',options:['Moving data between servers','Reusing weights from a pre-trained model on a new task','Training from random weights','Copying another model exactly'],answer:1,marks:1},
+    {id:'ai16',topic:'Machine Learning',difficulty:'Medium',question:'What is the purpose of a confusion matrix?',options:['Visualize data distribution','Show feature importance','Evaluate classification model performance','Plot training loss'],answer:2,marks:1},
+    {id:'ai17',topic:'Model Deployment',difficulty:'Medium',question:'What is an API endpoint in model deployment?',options:['A database table','A URL where the model receives requests and returns predictions','A training script','A dataset file'],answer:1,marks:1},
+    {id:'ai18',topic:'Deep Learning',difficulty:'Hard',question:'What is the vanishing gradient problem?',options:['Gradients becoming too large','Gradients becoming extremely small, making early layers learn very slowly','Model running out of memory','Overfitting in deep layers'],answer:1,marks:1},
+    {id:'ai19',topic:'NLP',difficulty:'Hard',question:'What is the attention mechanism in transformers primarily used for?',options:['Speeding up computation','Allowing the model to weigh the importance of different parts of the input','Reducing model size','Initializing weights'],answer:1,marks:1},
+    {id:'ai20',topic:'MLOps',difficulty:'Hard',question:'What is model drift in production ML systems?',options:['A bug in the model code','Degradation of model performance over time as input data distribution changes','Network connectivity issues','Database schema changes'],answer:1,marks:1},
+  ],
+
+  'ML Engineer': [
+    {id:'ml01',topic:'Python',difficulty:'Easy',question:'Which library is most commonly used for machine learning in Python?',options:['NumPy','Scikit-learn','Matplotlib','Requests'],answer:1,marks:1},
+    {id:'ml02',topic:'Machine Learning',difficulty:'Easy',question:'What is the difference between classification and regression?',options:['No difference','Classification predicts categories; regression predicts continuous values','Regression is faster than classification','Classification uses neural networks only'],answer:1,marks:1},
+    {id:'ml03',topic:'Data Preprocessing',difficulty:'Easy',question:'Why is feature scaling important?',options:['To increase dataset size','To ensure features with different scales do not dominate the model','To remove duplicates','To visualize data'],answer:1,marks:1},
+    {id:'ml04',topic:'Machine Learning',difficulty:'Easy',question:'What does k in k-nearest neighbors represent?',options:['Number of features','Number of nearest training examples to consider','Number of clusters','Learning rate'],answer:1,marks:1},
+    {id:'ml05',topic:'Statistics',difficulty:'Easy',question:'What is a normal distribution also called?',options:['Skewed distribution','Bell curve','Flat distribution','Step distribution'],answer:1,marks:1},
+    {id:'ml06',topic:'Machine Learning',difficulty:'Easy',question:'What is the purpose of a test dataset?',options:['To train the model','To tune hyperparameters','To evaluate the final model on unseen data','To clean the data'],answer:2,marks:1},
+    {id:'ml07',topic:'Deep Learning',difficulty:'Easy',question:'What is a convolutional neural network (CNN) best suited for?',options:['Text generation','Image recognition and processing','Time series forecasting','Tabular data'],answer:1,marks:1},
+    {id:'ml08',topic:'Machine Learning',difficulty:'Easy',question:'What does ROC stand for in machine learning evaluation?',options:['Rate of Change','Receiver Operating Characteristic','Random Optimization Curve','Region of Confidence'],answer:1,marks:1},
+    {id:'ml09',topic:'Model Evaluation',difficulty:'Medium',question:'What does a high precision but low recall indicate?',options:['Model predicts everything as positive','Model is conservative, missing many positives but rarely predicting false positives','Model is overfitting','Model is underfitting'],answer:1,marks:1},
+    {id:'ml10',topic:'Machine Learning',difficulty:'Medium',question:'What is regularization used for?',options:['Speeding up training','Preventing overfitting by penalizing complex models','Increasing model capacity','Augmenting data'],answer:1,marks:1},
+    {id:'ml11',topic:'Data Preprocessing',difficulty:'Medium',question:'What is one-hot encoding used for?',options:['Compressing numerical features','Converting categorical variables into binary vectors','Normalizing continuous features','Removing missing values'],answer:1,marks:1},
+    {id:'ml12',topic:'Machine Learning',difficulty:'Medium',question:'What is an ensemble method in machine learning?',options:['Using only one model','Combining multiple models to improve prediction accuracy','Using deep learning only','Training on GPU'],answer:1,marks:1},
+    {id:'ml13',topic:'Deep Learning',difficulty:'Medium',question:'What is batch normalization in neural networks used for?',options:['Increasing batch size','Normalizing layer inputs to speed training and reduce internal covariate shift','Splitting the data into batches','Adding dropout'],answer:1,marks:1},
+    {id:'ml14',topic:'Machine Learning',difficulty:'Medium',question:'In gradient descent, what does the learning rate control?',options:['The number of training epochs','The step size when updating weights','The number of neurons','The data batch size'],answer:1,marks:1},
+    {id:'ml15',topic:'MLOps',difficulty:'Medium',question:'What is MLflow primarily used for?',options:['Training neural networks','Tracking ML experiments, models, and deployments','Data preprocessing','Cloud infrastructure'],answer:1,marks:1},
+    {id:'ml16',topic:'Model Deployment',difficulty:'Medium',question:'What does containerizing a model with Docker provide?',options:['Faster training','A consistent environment that runs the same anywhere','Automatic model tuning','Better accuracy'],answer:1,marks:1},
+    {id:'ml17',topic:'Machine Learning',difficulty:'Medium',question:'What is the bias-variance tradeoff?',options:['Trade-off between speed and accuracy','Balance between underfitting (high bias) and overfitting (high variance)','Trade-off between training and test set size','None of the above'],answer:1,marks:1},
+    {id:'ml18',topic:'Deep Learning',difficulty:'Hard',question:'What is the role of the optimizer in neural network training?',options:['To load data','To minimize the loss function by updating model weights using gradients','To evaluate the model','To visualize results'],answer:1,marks:1},
+    {id:'ml19',topic:'Machine Learning',difficulty:'Hard',question:'What is the purpose of cross-entropy loss in classification tasks?',options:['Measures distance between data points','Measures difference between predicted probability distribution and true labels','Measures model speed','Measures feature importance'],answer:1,marks:1},
+    {id:'ml20',topic:'MLOps',difficulty:'Hard',question:'What is model monitoring in production used to detect?',options:['Code bugs','Data drift and model performance degradation over time','Network issues','Storage problems'],answer:1,marks:1},
+  ],
+
+  'Data Scientist': [
+    {id:'ds01',topic:'Python',difficulty:'Easy',question:'Which Pandas method shows the first 5 rows of a DataFrame?',options:['df.tail()','df.head()','df.info()','df.describe()'],answer:1,marks:1},
+    {id:'ds02',topic:'Statistics',difficulty:'Easy',question:'What is the median?',options:['Most frequent value','Average of all values','Middle value when data is sorted','Largest minus smallest value'],answer:2,marks:1},
+    {id:'ds03',topic:'SQL',difficulty:'Easy',question:'Which SQL command retrieves data from a table?',options:['INSERT','UPDATE','SELECT','DELETE'],answer:2,marks:1},
+    {id:'ds04',topic:'Data Visualization',difficulty:'Easy',question:'Which chart is best for showing distribution of a single variable?',options:['Bar chart','Line chart','Histogram','Pie chart'],answer:2,marks:1},
+    {id:'ds05',topic:'Machine Learning',difficulty:'Easy',question:'What is regression used to predict?',options:['Categories or classes','Continuous numerical values','Cluster membership','Image labels'],answer:1,marks:1},
+    {id:'ds06',topic:'Python',difficulty:'Easy',question:'What does df.isnull().sum() return?',options:['Total number of rows','Count of missing values per column','Data types of each column','Summary statistics'],answer:1,marks:1},
+    {id:'ds07',topic:'Statistics',difficulty:'Easy',question:'What does correlation measure?',options:['Cause and effect between variables','Statistical relationship between two variables','Difference in means','Variance of a variable'],answer:1,marks:1},
+    {id:'ds08',topic:'Data Visualization',difficulty:'Easy',question:'What does a scatter plot show?',options:['Trends over time','Relationship between two numeric variables','Part-to-whole proportions','Frequency distribution'],answer:1,marks:1},
+    {id:'ds09',topic:'Machine Learning',difficulty:'Medium',question:'What is the purpose of a validation set?',options:['Final model evaluation','Tune hyperparameters during training','Clean the data','Visualize features'],answer:1,marks:1},
+    {id:'ds10',topic:'Statistics',difficulty:'Medium',question:'What is a p-value in hypothesis testing?',options:['Probability of the alternative hypothesis','Probability of observing results as extreme as this if null hypothesis is true','Confidence level','Sample size'],answer:1,marks:1},
+    {id:'ds11',topic:'Python',difficulty:'Medium',question:'What does the .groupby() method in Pandas do?',options:['Sorts data by column','Groups data for aggregation operations','Joins two DataFrames','Filters rows'],answer:1,marks:1},
+    {id:'ds12',topic:'Machine Learning',difficulty:'Medium',question:'What is feature engineering?',options:['Selecting which model to use','Creating new meaningful features from raw data','Deploying the model','Tuning hyperparameters'],answer:1,marks:1},
+    {id:'ds13',topic:'SQL',difficulty:'Medium',question:'What does GROUP BY do in SQL?',options:['Filters rows before grouping','Groups rows with the same value for aggregate functions','Sorts the result','Joins tables'],answer:1,marks:1},
+    {id:'ds14',topic:'Statistics',difficulty:'Medium',question:'What is the Central Limit Theorem?',options:['Large datasets always have normal distributions','Sample means approach normal distribution as sample size grows','All variables are normally distributed','Variance equals standard deviation'],answer:1,marks:1},
+    {id:'ds15',topic:'Business Intelligence',difficulty:'Medium',question:'What is A/B testing?',options:['Testing two different algorithms','Comparing two versions of something to determine which performs better','A database testing method','An API testing technique'],answer:1,marks:1},
+    {id:'ds16',topic:'Data Visualization',difficulty:'Medium',question:'When is a box plot most useful?',options:['Showing trends over time','Comparing distributions and identifying outliers across groups','Showing part-to-whole relationships','Plotting relationships between variables'],answer:1,marks:1},
+    {id:'ds17',topic:'Machine Learning',difficulty:'Medium',question:'What is dimensionality reduction used for?',options:['Adding more features','Reducing number of features while preserving important information','Increasing model complexity','Splitting data'],answer:1,marks:1},
+    {id:'ds18',topic:'Python',difficulty:'Hard',question:'What does the train_test_split function in Scikit-learn do?',options:['Trains and evaluates a model automatically','Splits a dataset into training and testing subsets','Normalizes data','Selects features automatically'],answer:1,marks:1},
+    {id:'ds19',topic:'Statistics',difficulty:'Hard',question:'What is multicollinearity in regression analysis?',options:['Outliers in the target variable','High correlation between independent variables, causing issues in regression','Missing data pattern','Non-linear relationship'],answer:1,marks:1},
+    {id:'ds20',topic:'Machine Learning',difficulty:'Hard',question:'What is the ROC AUC score and what does AUC = 0.5 mean?',options:['Perfect model','Random classifier, no better than chance','Worst possible model','Model always predicts positive class'],answer:1,marks:1},
+  ],
+
+  'Data Analyst': [
+    {id:'da01',topic:'SQL',difficulty:'Easy',question:'What does SELECT * FROM employees do?',options:['Deletes all employees','Retrieves all rows and columns from the employees table','Updates all records','Creates a new table'],answer:1,marks:1},
+    {id:'da02',topic:'SQL',difficulty:'Easy',question:'What is the WHERE clause used for in SQL?',options:['Grouping results','Sorting results','Filtering rows based on a condition','Joining tables'],answer:2,marks:1},
+    {id:'da03',topic:'Excel',difficulty:'Easy',question:'What does a VLOOKUP function do in Excel?',options:['Creates a chart','Searches a column and returns a value from the same row in another column','Sorts data alphabetically','Calculates a sum'],answer:1,marks:1},
+    {id:'da04',topic:'Statistics',difficulty:'Easy',question:'What does the average (mean) of a dataset represent?',options:['Most frequent value','Middle value','Sum of all values divided by the count','Difference between max and min'],answer:2,marks:1},
+    {id:'da05',topic:'Data Visualization',difficulty:'Easy',question:'Which chart type is best for showing change over time?',options:['Pie chart','Bar chart','Line chart','Histogram'],answer:2,marks:1},
+    {id:'da06',topic:'Excel',difficulty:'Easy',question:'What is a pivot table used for in Excel?',options:['Creating databases','Summarizing, sorting, and analyzing large datasets','Drawing charts','Writing formulas only'],answer:1,marks:1},
+    {id:'da07',topic:'Data Cleaning',difficulty:'Easy',question:'What is data cleaning?',options:['Deleting all records','Identifying and fixing errors, inconsistencies, or missing values in data','Encrypting data','Backing up databases'],answer:1,marks:1},
+    {id:'da08',topic:'Power BI',difficulty:'Easy',question:'What is Power BI primarily used for?',options:['Web development','Database management','Business intelligence and data visualization','Cloud infrastructure'],answer:2,marks:1},
+    {id:'da09',topic:'SQL',difficulty:'Medium',question:'What is the difference between HAVING and WHERE in SQL?',options:['No difference','WHERE filters before grouping; HAVING filters after GROUP BY','HAVING is faster than WHERE','WHERE works on groups'],answer:1,marks:1},
+    {id:'da10',topic:'SQL',difficulty:'Medium',question:'What does an INNER JOIN do?',options:['Returns all rows from the left table','Returns only rows where there is a match in both tables','Returns all rows from both tables','Returns rows with no match'],answer:1,marks:1},
+    {id:'da11',topic:'Statistics',difficulty:'Medium',question:'What is a percentile?',options:['A percentage of missing values','Value below which a given percentage of observations fall','The standard deviation percentage','Mean percentage'],answer:1,marks:1},
+    {id:'da12',topic:'Data Cleaning',difficulty:'Medium',question:'How should outliers typically be handled in data analysis?',options:['Always delete them immediately','Investigate context first, then decide to remove, cap, or transform','Always keep them','Ignore them completely'],answer:1,marks:1},
+    {id:'da13',topic:'Business Intelligence',difficulty:'Medium',question:'What does ETL stand for?',options:['Extract, Test, Load','Extract, Transform, Load — the process of moving data from source to destination','Evaluate, Transfer, Link','None of the above'],answer:1,marks:1},
+    {id:'da14',topic:'Python',difficulty:'Medium',question:'Which Pandas method counts non-null values in each column?',options:['df.sum()','df.count()','df.mean()','df.isnull()'],answer:1,marks:1},
+    {id:'da15',topic:'Data Visualization',difficulty:'Medium',question:'What does a heatmap show?',options:['Trends over time','Relationships between two categorical variables using color intensity','Frequency distribution','Part-to-whole relationships'],answer:1,marks:1},
+    {id:'da16',topic:'SQL',difficulty:'Medium',question:'What does the COUNT() aggregate function do?',options:['Adds all values in a column','Counts the number of rows or non-null values','Finds the maximum value','Calculates the average'],answer:1,marks:1},
+    {id:'da17',topic:'Excel',difficulty:'Medium',question:'What is conditional formatting in Excel?',options:['Password protection for cells','Applying formatting rules based on cell values','Importing external data','Creating macros'],answer:1,marks:1},
+    {id:'da18',topic:'Business Intelligence',difficulty:'Hard',question:'What is a data warehouse?',options:['A physical storage facility','A large centralized repository of integrated data used for reporting and analysis','A type of database index','A cloud storage service'],answer:1,marks:1},
+    {id:'da19',topic:'Statistics',difficulty:'Hard',question:'What is variance?',options:['Average value','The average squared deviation from the mean','Standard deviation','Range of the data'],answer:1,marks:1},
+    {id:'da20',topic:'SQL',difficulty:'Hard',question:'What is a window function in SQL?',options:['A function to open application windows','A function that performs calculations across a set of rows related to the current row without grouping','A type of JOIN','A subquery'],answer:1,marks:1},
+  ],
+
+  'Full Stack Developer': [
+    {id:'fs01',topic:'HTML',difficulty:'Easy',question:'What does HTML stand for?',options:['Hyper Transfer Markup Language','HyperText Markup Language','High Text Making Language','Hyper Type Markup Language'],answer:1,marks:1},
+    {id:'fs02',topic:'CSS',difficulty:'Easy',question:'Which CSS property controls the font size?',options:['text-size','font-weight','font-size','text-scale'],answer:2,marks:1},
+    {id:'fs03',topic:'JavaScript',difficulty:'Easy',question:'What does the === operator check in JavaScript?',options:['Only value equality','Both value and type equality','Only type equality','Reference equality only'],answer:1,marks:1},
+    {id:'fs04',topic:'HTML',difficulty:'Easy',question:'Which HTML tag creates a hyperlink?',options:['<link>','<a>','<href>','<nav>'],answer:1,marks:1},
+    {id:'fs05',topic:'CSS',difficulty:'Easy',question:'What is the CSS box model?',options:['A 3D visualization tool','The structure describing content, padding, border, and margin of elements','A CSS framework','A color model'],answer:1,marks:1},
+    {id:'fs06',topic:'JavaScript',difficulty:'Easy',question:'What does DOM stand for?',options:['Data Object Model','Document Object Model','Dynamic Object Method','Document Order Map'],answer:1,marks:1},
+    {id:'fs07',topic:'REST APIs',difficulty:'Easy',question:'What HTTP method is used to retrieve data?',options:['POST','DELETE','PUT','GET'],answer:3,marks:1},
+    {id:'fs08',topic:'Databases',difficulty:'Easy',question:'What is a PRIMARY KEY in a database?',options:['The first column in any table','A field that uniquely identifies each row in a table','A foreign reference to another table','An index field'],answer:1,marks:1},
+    {id:'fs09',topic:'React',difficulty:'Medium',question:'What is the virtual DOM in React?',options:['A server-side rendering technique','An in-memory representation of the real DOM that React uses to optimize updates','A database for React components','A React testing library'],answer:1,marks:1},
+    {id:'fs10',topic:'JavaScript',difficulty:'Medium',question:'What is a closure in JavaScript?',options:['A loop structure','A function that retains access to its outer scope variables after the outer function returns','A class method','An immediately invoked function'],answer:1,marks:1},
+    {id:'fs11',topic:'Backend',difficulty:'Medium',question:'What is middleware in Express.js?',options:['A database connection','Functions that execute during the request-response cycle to process requests','A frontend library','A CSS framework'],answer:1,marks:1},
+    {id:'fs12',topic:'Databases',difficulty:'Medium',question:'What is the difference between SQL and NoSQL databases?',options:['SQL is newer','SQL is relational and structured; NoSQL is non-relational and flexible','NoSQL is always faster','They are the same'],answer:1,marks:1},
+    {id:'fs13',topic:'REST APIs',difficulty:'Medium',question:'What does HTTP status code 404 mean?',options:['Server error','Successful request','Resource not found','Unauthorized'],answer:2,marks:1},
+    {id:'fs14',topic:'Authentication',difficulty:'Medium',question:'What is JWT used for in web applications?',options:['Styling web pages','Securely transmitting information between parties as a JSON token for authentication','Database queries','DNS resolution'],answer:1,marks:1},
+    {id:'fs15',topic:'React',difficulty:'Medium',question:'What is the useState hook used for in React?',options:['Fetching data from APIs','Managing local state in functional components','Handling routing','Managing CSS'],answer:1,marks:1},
+    {id:'fs16',topic:'Git',difficulty:'Medium',question:'What does git pull do?',options:['Pushes local changes to remote','Fetches changes from remote repository and merges them into local branch','Creates a new branch','Deletes remote changes'],answer:1,marks:1},
+    {id:'fs17',topic:'Deployment',difficulty:'Medium',question:'What is a Docker container?',options:['A virtual machine','A lightweight, isolated environment that packages an application and its dependencies','A cloud database','A CI/CD tool'],answer:1,marks:1},
+    {id:'fs18',topic:'Databases',difficulty:'Hard',question:'What is database indexing and why is it used?',options:['A backup mechanism','A data structure that improves the speed of data retrieval operations','A type of JOIN','A normalization technique'],answer:1,marks:1},
+    {id:'fs19',topic:'JavaScript',difficulty:'Hard',question:'What is the event loop in Node.js?',options:['A CSS animation loop','The mechanism that allows Node.js to perform non-blocking I/O operations','A database connection pool','A React rendering mechanism'],answer:1,marks:1},
+    {id:'fs20',topic:'Backend',difficulty:'Hard',question:'What is the CAP theorem in distributed systems?',options:['All three can always be guaranteed','A distributed system can only guarantee 2 of: Consistency, Availability, Partition tolerance','A network protocol','A caching strategy'],answer:1,marks:1},
+  ],
+
+  'Frontend Developer': [
+    {id:'fd01',topic:'HTML',difficulty:'Easy',question:'What is semantic HTML?',options:['HTML with inline styles','HTML elements that convey meaning about their content structure','Compressed HTML','Dynamic HTML'],answer:1,marks:1},
+    {id:'fd02',topic:'CSS',difficulty:'Easy',question:'What is Flexbox used for?',options:['Creating 3D effects','One-dimensional layout control of items in rows or columns','Database queries','Server-side rendering'],answer:1,marks:1},
+    {id:'fd03',topic:'JavaScript',difficulty:'Easy',question:'What is the difference between let and var in JavaScript?',options:['No difference','let is block-scoped; var is function-scoped and can be hoisted','var is newer','let cannot hold numbers'],answer:1,marks:1},
+    {id:'fd04',topic:'HTML',difficulty:'Easy',question:'What does the alt attribute in an img tag do?',options:['Sets image size','Provides alternative text for accessibility when image cannot load','Sets image position','Links to another page'],answer:1,marks:1},
+    {id:'fd05',topic:'CSS',difficulty:'Easy',question:'What does CSS Grid provide over Flexbox?',options:['Better browser support','Two-dimensional layout control for both rows and columns','Faster rendering','Built-in animations'],answer:1,marks:1},
+    {id:'fd06',topic:'JavaScript',difficulty:'Easy',question:'What is the purpose of the Fetch API?',options:['Fetching CSS files','Making HTTP requests from the browser','Handling DOM events','Managing local state'],answer:1,marks:1},
+    {id:'fd07',topic:'React',difficulty:'Easy',question:'What is JSX in React?',options:['A database query language','A syntax extension allowing HTML-like code inside JavaScript','A CSS preprocessor','A server-side language'],answer:1,marks:1},
+    {id:'fd08',topic:'Git',difficulty:'Easy',question:'What does git commit -m "message" do?',options:['Pushes code to GitHub','Saves a snapshot of staged changes to the local repository','Creates a new branch','Merges branches'],answer:1,marks:1},
+    {id:'fd09',topic:'React',difficulty:'Medium',question:'What is the useEffect hook used for?',options:['Managing CSS animations','Performing side effects like API calls, subscriptions, and DOM updates','Managing component state','Handling form submissions'],answer:1,marks:1},
+    {id:'fd10',topic:'CSS',difficulty:'Medium',question:'What is a CSS media query used for?',options:['Fetching data from an API','Applying different styles based on device characteristics like screen width','Animating elements','Loading external CSS'],answer:1,marks:1},
+    {id:'fd11',topic:'JavaScript',difficulty:'Medium',question:'What is event delegation in JavaScript?',options:['Removing event listeners','Attaching a single event listener to a parent instead of multiple children','Creating custom events','Async event handling'],answer:1,marks:1},
+    {id:'fd12',topic:'Performance',difficulty:'Medium',question:'What is lazy loading in web development?',options:['Slow loading of pages','Loading resources only when they are needed to improve initial page performance','Caching resources permanently','Server-side rendering'],answer:1,marks:1},
+    {id:'fd13',topic:'TypeScript',difficulty:'Medium',question:'What does TypeScript add to JavaScript?',options:['A new runtime environment','Static typing that enables better tooling and error detection before runtime','Faster execution speed','Built-in database support'],answer:1,marks:1},
+    {id:'fd14',topic:'REST APIs',difficulty:'Medium',question:'What is CORS?',options:['A CSS property','Cross-Origin Resource Sharing — a browser security mechanism controlling cross-domain requests','A JavaScript method','A server-side framework'],answer:1,marks:1},
+    {id:'fd15',topic:'Accessibility',difficulty:'Medium',question:'What does ARIA stand for in web development?',options:['Automated Response Interface Application','Accessible Rich Internet Applications — adds accessibility semantics to HTML','Advanced React Interface API','None of the above'],answer:1,marks:1},
+    {id:'fd16',topic:'React',difficulty:'Medium',question:'What is the purpose of React.memo()?',options:['Memorizing passwords','Preventing unnecessary re-renders by memoizing component output','Managing global state','Fetching data'],answer:1,marks:1},
+    {id:'fd17',topic:'JavaScript',difficulty:'Medium',question:'What is the difference between synchronous and asynchronous JavaScript?',options:['No difference','Synchronous blocks execution until complete; async allows other code to run while waiting','Async is always faster','Synchronous is used only in Node.js'],answer:1,marks:1},
+    {id:'fd18',topic:'Performance',difficulty:'Hard',question:'What is code splitting in frontend development?',options:['Writing modular code','Breaking a large JavaScript bundle into smaller chunks loaded on demand','Minifying JavaScript','Tree shaking unused code'],answer:1,marks:1},
+    {id:'fd19',topic:'CSS',difficulty:'Hard',question:'What is the difference between em and rem units in CSS?',options:['No difference','em is relative to parent element font-size; rem is relative to root element font-size','rem is older than em','em is only for spacing'],answer:1,marks:1},
+    {id:'fd20',topic:'React',difficulty:'Hard',question:'What is the Context API in React used for?',options:['Making API calls','Sharing state across multiple components without prop drilling','Managing animations','Server-side rendering'],answer:1,marks:1},
+  ],
+
+  'Backend Developer': [
+    {id:'bd01',topic:'REST APIs',difficulty:'Easy',question:'What does REST stand for?',options:['Real Entity State Transfer','Representational State Transfer','Remote Execution Service Template','Real-time Event Streaming Technology'],answer:1,marks:1},
+    {id:'bd02',topic:'REST APIs',difficulty:'Easy',question:'Which HTTP status code indicates a resource was successfully created?',options:['200 OK','404 Not Found','201 Created','500 Internal Server Error'],answer:2,marks:1},
+    {id:'bd03',topic:'Databases',difficulty:'Easy',question:'What is a PRIMARY KEY in a database?',options:['The first column in a table','A field or set of fields that uniquely identifies each row in a table','A foreign key reference','An index only'],answer:1,marks:1},
+    {id:'bd04',topic:'Python',difficulty:'Easy',question:'What is FastAPI used for?',options:['Frontend development','Building high-performance REST APIs in Python','Database management','Data analysis'],answer:1,marks:1},
+    {id:'bd05',topic:'Databases',difficulty:'Easy',question:'What does SQL stand for?',options:['Server Query Language','Structured Query Language','Simple Query Logic','Stored Query Library'],answer:1,marks:1},
+    {id:'bd06',topic:'Authentication',difficulty:'Easy',question:'What is hashing a password used for?',options:['Encrypting passwords reversibly','Storing passwords securely as a one-way transformation','Compressing passwords','Indexing passwords'],answer:1,marks:1},
+    {id:'bd07',topic:'Git',difficulty:'Easy',question:'What does git pull do?',options:['Uploads local changes','Fetches remote changes and merges into the current branch','Deletes remote branches','Creates a new branch'],answer:1,marks:1},
+    {id:'bd08',topic:'Databases',difficulty:'Easy',question:'What is an index in a database?',options:['A backup copy','A data structure that improves the speed of data retrieval','A primary key only','A foreign key'],answer:1,marks:1},
+    {id:'bd09',topic:'REST APIs',difficulty:'Medium',question:'What is the purpose of HTTP PUT vs PATCH?',options:['No difference','PUT replaces the entire resource; PATCH updates only specified fields','PATCH is older','PUT is for creation only'],answer:1,marks:1},
+    {id:'bd10',topic:'System Design',difficulty:'Medium',question:'What is a microservices architecture?',options:['A single large application','An architecture where an application is built as small, independent, deployable services','A database design pattern','A frontend architecture'],answer:1,marks:1},
+    {id:'bd11',topic:'Authentication',difficulty:'Medium',question:'What is OAuth 2.0?',options:['A hashing algorithm','An open standard authorization framework for secure access delegation','A database protocol','A REST method'],answer:1,marks:1},
+    {id:'bd12',topic:'Databases',difficulty:'Medium',question:'What is the difference between SQL and NoSQL databases?',options:['SQL is faster','SQL uses structured relational tables; NoSQL uses flexible non-relational formats','NoSQL is always better','They use the same query language'],answer:1,marks:1},
+    {id:'bd13',topic:'System Design',difficulty:'Medium',question:'What is caching and why is it used in backend systems?',options:['Permanent data storage','Storing frequently accessed data temporarily to improve response speed','Backing up databases','Encrypting data'],answer:1,marks:1},
+    {id:'bd14',topic:'REST APIs',difficulty:'Medium',question:'What is API rate limiting?',options:['Making APIs faster','Restricting the number of requests a client can make in a given time window','Authentication mechanism','Caching responses'],answer:1,marks:1},
+    {id:'bd15',topic:'Docker',difficulty:'Medium',question:'What does docker-compose do?',options:['Builds single containers','Defines and manages multi-container Docker applications using a YAML file','Monitors container health','Pushes images to a registry'],answer:1,marks:1},
+    {id:'bd16',topic:'Databases',difficulty:'Medium',question:'What is an ORM in backend development?',options:['A network protocol','Object-Relational Mapping — maps database tables to programming language objects','An API design pattern','A caching layer'],answer:1,marks:1},
+    {id:'bd17',topic:'Python',difficulty:'Medium',question:'What is the purpose of async/await in Python?',options:['Parallel processing on multiple CPU cores','Writing asynchronous code that can pause and resume, ideal for I/O operations','Speeding up CPU-bound tasks','Database transaction management'],answer:1,marks:1},
+    {id:'bd18',topic:'System Design',difficulty:'Hard',question:'What is the CAP theorem?',options:['A caching strategy','A theorem stating distributed systems can only guarantee 2 of: Consistency, Availability, Partition tolerance','A security protocol','A database indexing method'],answer:1,marks:1},
+    {id:'bd19',topic:'System Design',difficulty:'Hard',question:'What is a message queue and when is it used?',options:['A database table','A component that enables asynchronous communication between services, decoupling producers from consumers','A synchronous API call','A load balancer'],answer:1,marks:1},
+    {id:'bd20',topic:'Databases',difficulty:'Hard',question:'What is database sharding?',options:['A backup strategy','Horizontally partitioning data across multiple database servers to improve scalability','A type of database index','A caching layer'],answer:1,marks:1},
+  ],
+
+  'Cloud Engineer': [
+    {id:'ce01',topic:'Cloud Fundamentals',difficulty:'Easy',question:'Which cloud service model provides virtual machines, storage, and networking resources?',options:['SaaS','IaaS','PaaS','FaaS'],answer:1,marks:1},
+    {id:'ce02',topic:'Cloud Fundamentals',difficulty:'Easy',question:'What does SaaS stand for?',options:['Software as a Service','Server as a Solution','Storage as a System','Software as a System'],answer:0,marks:1},
+    {id:'ce03',topic:'AWS',difficulty:'Easy',question:'What is Amazon S3?',options:['A virtual machine service','A scalable object storage service','A networking service','A managed database'],answer:1,marks:1},
+    {id:'ce04',topic:'Networking',difficulty:'Easy',question:'What does VPC stand for in cloud computing?',options:['Virtual Processing Core','Virtual Private Cloud — an isolated network section in the cloud','Virtual Public Computer','Variable Processing Channel'],answer:1,marks:1},
+    {id:'ce05',topic:'Linux',difficulty:'Easy',question:'Which Linux command lists files and directories?',options:['dir','show','pwd','ls'],answer:3,marks:1},
+    {id:'ce06',topic:'Docker',difficulty:'Easy',question:'What is a Docker image?',options:['A running application instance','A blueprint or template used to create Docker containers','A virtual machine snapshot','A log file'],answer:1,marks:1},
+    {id:'ce07',topic:'Cloud Fundamentals',difficulty:'Easy',question:'What is cloud computing?',options:['Local server management','Delivery of computing services (servers, storage, databases, networking) over the internet','Offline data storage','Desktop application'],answer:1,marks:1},
+    {id:'ce08',topic:'Security',difficulty:'Easy',question:'What does IAM stand for in cloud computing?',options:['Internet Access Manager','Infrastructure and Monitoring','Identity and Access Management','Integrated Application Module'],answer:2,marks:1},
+    {id:'ce09',topic:'AWS',difficulty:'Medium',question:'What is AWS EC2?',options:['Elastic Container Service','Elastic Compute Cloud — virtual servers in the cloud','Elastic Cache Cluster','Elastic Content Distribution'],answer:1,marks:1},
+    {id:'ce10',topic:'Networking',difficulty:'Medium',question:'What does a load balancer do in cloud architecture?',options:['Stores data redundantly','Distributes incoming network traffic across multiple servers for availability and performance','Encrypts network traffic','Monitors server logs'],answer:1,marks:1},
+    {id:'ce11',topic:'Containers',difficulty:'Medium',question:'What is Kubernetes used for?',options:['A Docker alternative','Container orchestration — automating deployment, scaling, and management of containers','A cloud storage service','A CI/CD pipeline tool'],answer:1,marks:1},
+    {id:'ce12',topic:'Security',difficulty:'Medium',question:'What is the principle of least privilege?',options:['Give users the maximum permissions needed','Grant users only the minimum permissions they need to perform their tasks','Allow all users admin access','Restrict all access by default'],answer:1,marks:1},
+    {id:'ce13',topic:'Infrastructure as Code',difficulty:'Medium',question:'What is Terraform used for?',options:['Container management','Infrastructure as Code tool to provision and manage cloud infrastructure using configuration files','Application deployment','Monitoring cloud resources'],answer:1,marks:1},
+    {id:'ce14',topic:'Cloud Fundamentals',difficulty:'Medium',question:'What is auto-scaling in cloud computing?',options:['Manual server addition','Automatically adjusting compute resources up or down based on demand','Fixed resource allocation','Cost optimization only'],answer:1,marks:1},
+    {id:'ce15',topic:'Monitoring',difficulty:'Medium',question:'What is the purpose of cloud monitoring tools like CloudWatch?',options:['Storing log files only','Tracking performance metrics, health, and setting alerts for cloud resources','Managing databases','Deploying applications'],answer:1,marks:1},
+    {id:'ce16',topic:'Storage',difficulty:'Medium',question:'What is the difference between block storage and object storage?',options:['No difference','Block storage organizes data into fixed blocks; object storage stores data as objects with metadata','Object storage is always faster','Block storage is only for databases'],answer:1,marks:1},
+    {id:'ce17',topic:'Containers',difficulty:'Medium',question:'What is a Kubernetes Pod?',options:['A storage unit','The smallest deployable unit in Kubernetes, containing one or more containers','A networking component','A monitoring agent'],answer:1,marks:1},
+    {id:'ce18',topic:'DevOps',difficulty:'Hard',question:'What is a CI/CD pipeline in cloud deployments?',options:['A network pipeline','Automated process to build, test, and deploy code changes continuously','A database migration tool','A security scanning tool'],answer:1,marks:1},
+    {id:'ce19',topic:'Security',difficulty:'Hard',question:'What is a security group in AWS?',options:['A user group with permissions','A virtual firewall that controls inbound and outbound traffic for AWS resources','An IAM policy','A VPC subnet'],answer:1,marks:1},
+    {id:'ce20',topic:'Infrastructure as Code',difficulty:'Hard',question:'What is the benefit of Infrastructure as Code (IaC)?',options:['Manual configuration is faster','IaC enables version-controlled, repeatable, and automated infrastructure provisioning','IaC removes the need for cloud providers','IaC is only for large enterprises'],answer:1,marks:1},
+  ],
+
+  'DevOps Engineer': [
+    {id:'dv01',topic:'CI/CD',difficulty:'Easy',question:'What does CI stand for in CI/CD?',options:['Code Integration','Continuous Integration','Central Infrastructure','Cloud Infrastructure'],answer:1,marks:1},
+    {id:'dv02',topic:'Docker',difficulty:'Easy',question:'What is containerization?',options:['Compressing files','Packaging an application with all its dependencies into a portable container','Encrypting code','Virtualization of the OS kernel'],answer:1,marks:1},
+    {id:'dv03',topic:'Linux',difficulty:'Easy',question:'What does the grep command do in Linux?',options:['List directory contents','Search for patterns in text files or output','Copy files','Change file permissions'],answer:1,marks:1},
+    {id:'dv04',topic:'Git',difficulty:'Easy',question:'What is a merge conflict in Git?',options:['A deleted file','Occurs when two branches have incompatible changes to the same part of a file','A network error','A deployment failure'],answer:1,marks:1},
+    {id:'dv05',topic:'Monitoring',difficulty:'Easy',question:'What is Prometheus used for?',options:['A cloud provider','An open-source monitoring and alerting system that collects metrics','A container runtime','A CI/CD tool'],answer:1,marks:1},
+    {id:'dv06',topic:'Docker',difficulty:'Easy',question:'What does a Dockerfile define?',options:['Network configuration','Step-by-step instructions to build a Docker image','Kubernetes deployment','Database schema'],answer:1,marks:1},
+    {id:'dv07',topic:'Linux',difficulty:'Easy',question:'What does chmod do in Linux?',options:['Changes directory','Changes file and directory permissions','Copies files','Monitors processes'],answer:1,marks:1},
+    {id:'dv08',topic:'Cloud',difficulty:'Easy',question:'What is auto-scaling in cloud infrastructure?',options:['Manual server management','Automatically adjusting resources based on demand to maintain performance','Fixed resource allocation','A monitoring tool'],answer:1,marks:1},
+    {id:'dv09',topic:'Kubernetes',difficulty:'Medium',question:'What is a Kubernetes Deployment?',options:['A CI/CD step','A Kubernetes object that manages a replicated set of Pods and handles rolling updates','A storage configuration','A networking policy'],answer:1,marks:1},
+    {id:'dv10',topic:'CI/CD',difficulty:'Medium',question:'What is a Blue-Green deployment strategy?',options:['A color-coding system','Running two identical environments, switching traffic between them for zero-downtime releases','A testing methodology','A monitoring approach'],answer:1,marks:1},
+    {id:'dv11',topic:'Infrastructure as Code',difficulty:'Medium',question:'What is Ansible used for?',options:['Container management','Configuration management and automation — managing server states using playbooks','Cloud cost optimization','Application performance monitoring'],answer:1,marks:1},
+    {id:'dv12',topic:'Monitoring',difficulty:'Medium',question:'What does Grafana do?',options:['Builds Docker images','Visualizes metrics from monitoring systems like Prometheus as dashboards','Manages deployments','Stores log files'],answer:1,marks:1},
+    {id:'dv13',topic:'Docker',difficulty:'Medium',question:'What is the difference between CMD and ENTRYPOINT in a Dockerfile?',options:['No difference','ENTRYPOINT defines the main executable; CMD provides default arguments that can be overridden','CMD is newer than ENTRYPOINT','ENTRYPOINT is optional always'],answer:1,marks:1},
+    {id:'dv14',topic:'Security',difficulty:'Medium',question:'What is DevSecOps?',options:['DevOps without security concerns','Integrating security practices and testing throughout the DevOps pipeline','A security scanning tool','A cloud security service'],answer:1,marks:1},
+    {id:'dv15',topic:'Kubernetes',difficulty:'Medium',question:'What is a Kubernetes Service?',options:['A background process','An abstraction that exposes a set of Pods as a stable network endpoint','A storage volume','A configuration file'],answer:1,marks:1},
+    {id:'dv16',topic:'Networking',difficulty:'Medium',question:'What is a reverse proxy?',options:['A VPN service','A server that forwards client requests to backend servers and returns responses','A firewall','A load balancer only'],answer:1,marks:1},
+    {id:'dv17',topic:'CI/CD',difficulty:'Medium',question:'What is the purpose of automated testing in a CI/CD pipeline?',options:['Deploying applications faster without verification','Automatically verifying code changes do not break existing functionality before deployment','Monitoring production applications','Managing infrastructure'],answer:1,marks:1},
+    {id:'dv18',topic:'Monitoring',difficulty:'Hard',question:'What is the ELK Stack?',options:['A cloud provider suite','Elasticsearch, Logstash, Kibana — a log management and analysis platform','A Kubernetes monitoring stack','A CI/CD toolchain'],answer:1,marks:1},
+    {id:'dv19',topic:'Kubernetes',difficulty:'Hard',question:'What is a Kubernetes ConfigMap used for?',options:['Storing secret passwords','Storing non-sensitive configuration data as key-value pairs used by Pods','Managing network policies','Defining resource limits'],answer:1,marks:1},
+    {id:'dv20',topic:'Infrastructure as Code',difficulty:'Hard',question:'What is the purpose of Terraform state?',options:['A backup of infrastructure','Terraform state tracks the current state of managed infrastructure to determine what changes need to be made','A log file','A deployment manifest'],answer:1,marks:1},
+  ],
+
+  'Cybersecurity Engineer': [
+    {id:'cy01',topic:'Fundamentals',difficulty:'Easy',question:'What does the CIA triad stand for in cybersecurity?',options:['Central Intelligence Agency','Confidentiality, Integrity, Availability','Cyber Incident Analysis','Core Infrastructure Architecture'],answer:1,marks:1},
+    {id:'cy02',topic:'Networking',difficulty:'Easy',question:'What is a firewall?',options:['An antivirus program','A network security device that monitors and controls incoming and outgoing traffic based on rules','A VPN service','A password manager'],answer:1,marks:1},
+    {id:'cy03',topic:'Threats',difficulty:'Easy',question:'What is phishing?',options:['A type of malware','A social engineering attack that deceives users into revealing sensitive information via fake emails or websites','A network intrusion technique','A cryptography attack'],answer:1,marks:1},
+    {id:'cy04',topic:'Cryptography',difficulty:'Easy',question:'What is encryption?',options:['Compressing data to save space','Converting data into an unreadable format using a key, which can be reversed with the correct key','Deleting sensitive data permanently','Backing up data'],answer:1,marks:1},
+    {id:'cy05',topic:'Networking',difficulty:'Easy',question:'What does VPN stand for?',options:['Virtual Processing Network','Virtual Private Network — creates an encrypted tunnel over a public network','Variable Protocol Node','Verified Private Node'],answer:1,marks:1},
+    {id:'cy06',topic:'Linux',difficulty:'Easy',question:'Which Linux command shows currently running processes?',options:['ls','grep','ps aux','chmod'],answer:2,marks:1},
+    {id:'cy07',topic:'Fundamentals',difficulty:'Easy',question:'What is two-factor authentication (2FA)?',options:['Using two passwords','Security requiring two different verification factors to confirm identity','Two firewalls','Two VPNs in parallel'],answer:1,marks:1},
+    {id:'cy08',topic:'Web Security',difficulty:'Easy',question:'What does HTTPS provide over HTTP?',options:['Faster page loading','Encrypted communication using SSL/TLS, protecting data in transit','Better SEO rankings only','Larger file transfers'],answer:1,marks:1},
+    {id:'cy09',topic:'Threats',difficulty:'Medium',question:'What is a man-in-the-middle (MitM) attack?',options:['A physical theft of equipment','An attacker secretly intercepts and possibly alters communication between two parties','A brute force password attack','A malware infection'],answer:1,marks:1},
+    {id:'cy10',topic:'Cryptography',difficulty:'Medium',question:'What is the difference between symmetric and asymmetric encryption?',options:['Symmetric is stronger','Symmetric uses the same key for encryption and decryption; asymmetric uses a public/private key pair','Asymmetric is always faster','They are the same'],answer:1,marks:1},
+    {id:'cy11',topic:'Web Security',difficulty:'Medium',question:'What is SQL injection?',options:['A database performance technique','An attack where malicious SQL code is inserted into application queries to manipulate the database','A network protocol','An encryption method'],answer:1,marks:1},
+    {id:'cy12',topic:'Web Security',difficulty:'Medium',question:'What is Cross-Site Scripting (XSS)?',options:['A CSS technique','An attack where malicious scripts are injected into web pages viewed by other users','A server-side vulnerability','A database attack'],answer:1,marks:1},
+    {id:'cy13',topic:'Penetration Testing',difficulty:'Medium',question:'What is ethical hacking?',options:['Hacking for personal gain','Authorized testing of computer systems to find security vulnerabilities before malicious hackers do','Guessing passwords','Stealing data for research'],answer:1,marks:1},
+    {id:'cy14',topic:'Threats',difficulty:'Medium',question:'What is ransomware?',options:['A VPN tool','Malware that encrypts victim files and demands payment for the decryption key','A phishing email','A firewall bypass'],answer:1,marks:1},
+    {id:'cy15',topic:'Networking',difficulty:'Medium',question:'What is the purpose of a DMZ (Demilitarized Zone) in network security?',options:['A physical security zone','A network segment that sits between the internal network and the internet, hosting public-facing services','A type of VPN','A firewall rule set'],answer:1,marks:1},
+    {id:'cy16',topic:'Fundamentals',difficulty:'Medium',question:'What is the principle of defense in depth?',options:['One strong security layer is sufficient','Using multiple layers of security controls so if one layer fails, others still protect','Always using the most expensive tools','Perimeter security only'],answer:1,marks:1},
+    {id:'cy17',topic:'Incident Response',difficulty:'Medium',question:'What is the first step in an incident response plan?',options:['Eradication','Preparation — establishing policies, tools, and team before an incident occurs','Recovery','Lessons learned'],answer:1,marks:1},
+    {id:'cy18',topic:'SIEM',difficulty:'Hard',question:'What does SIEM stand for and what is it used for?',options:['System Integration Event Manager','Security Information and Event Management — collects and analyzes security event logs for threat detection','Software Identity and Encryption Module','None of the above'],answer:1,marks:1},
+    {id:'cy19',topic:'Penetration Testing',difficulty:'Hard',question:'What is the difference between a vulnerability scan and a penetration test?',options:['No difference','A vulnerability scan identifies potential weaknesses; a penetration test actively exploits them to assess impact','Penetration tests are automated','Vulnerability scans take longer'],answer:1,marks:1},
+    {id:'cy20',topic:'Cryptography',difficulty:'Hard',question:'What is a digital certificate and what is it used for?',options:['A document for identity verification','An electronic document that uses a digital signature to bind a public key to an identity, enabling SSL/TLS','A password hash','An encryption key'],answer:1,marks:1},
+  ],
+};
+
+// ── Generate 20 real questions for a career ──────────────────────
+function getCareerQuestions(career) {
+  // Map career names to question bank keys
+  const careerMap = {
+    'AI Engineer': 'AI Engineer',
+    'ML Engineer': 'ML Engineer',
+    'Machine Learning Engineer': 'ML Engineer',
+    'Data Scientist': 'Data Scientist',
+    'Data Analyst': 'Data Analyst',
+    'Full Stack Developer': 'Full Stack Developer',
+    'Frontend Developer': 'Frontend Developer',
+    'Backend Developer': 'Backend Developer',
+    'Cloud Engineer': 'Cloud Engineer',
+    'DevOps Engineer': 'DevOps Engineer',
+    'Cybersecurity Engineer': 'Cybersecurity Engineer',
+    'Cybersecurity Analyst': 'Cybersecurity Engineer',
+  };
+  const key = careerMap[career] || career;
+  const questions = QUESTION_BANK[key];
+  if (!questions || questions.length === 0) {
+    // Fallback: use ML Engineer questions
+    console.warn('No questions found for career:', career, '— using AI Engineer bank');
+    return QUESTION_BANK['AI Engineer'];
+  }
+  // Shuffle and return exactly 20
+  const shuffled = [...questions].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, 20);
+}
+
+
+// ── SYLLABUS TEMPLATES per career ────────────────────────────────
+const SYLLABUS_TEMPLATES = {
+  'AI Engineer': [
+    {id:1,title:'Python for AI',topics:['Python basics','OOP','NumPy','Pandas','Matplotlib'],weeks:3},
+    {id:2,title:'Mathematics & Statistics',topics:['Linear algebra','Probability','Statistics','Calculus basics'],weeks:3},
+    {id:3,title:'Machine Learning',topics:['Supervised learning','Unsupervised learning','Scikit-learn','Model evaluation'],weeks:4},
+    {id:4,title:'Deep Learning',topics:['Neural networks','Backpropagation','CNN','RNN','Transformers'],weeks:4},
+    {id:5,title:'NLP & Generative AI',topics:['Text processing','Embeddings','Hugging Face','LLM fundamentals'],weeks:3},
+    {id:6,title:'Model Deployment',topics:['FastAPI','Docker','Cloud deployment','MLflow','MLOps'],weeks:3},
+    {id:7,title:'AI Projects',topics:['Beginner AI project','Intermediate ML project','End-to-end pipeline','Capstone'],weeks:4},
+  ],
+  'ML Engineer': [
+    {id:1,title:'Python & Data Libraries',topics:['Python','NumPy','Pandas','Matplotlib','Seaborn'],weeks:3},
+    {id:2,title:'Mathematics & Statistics',topics:['Linear algebra','Probability','Statistics','Optimization'],weeks:3},
+    {id:3,title:'Machine Learning Core',topics:['Supervised/Unsupervised','Scikit-learn','Feature engineering','Model evaluation'],weeks:4},
+    {id:4,title:'Deep Learning',topics:['Neural networks','TensorFlow','PyTorch','CNN','RNN'],weeks:4},
+    {id:5,title:'MLOps & Deployment',topics:['Docker','Kubernetes basics','MLflow','REST APIs','CI/CD for ML'],weeks:3},
+    {id:6,title:'ML Projects',topics:['Classification project','Regression project','End-to-end pipeline','Capstone'],weeks:4},
+  ],
+  'Data Scientist': [
+    {id:1,title:'Python & Data Tools',topics:['Python','Pandas','NumPy','Matplotlib','Seaborn','Jupyter'],weeks:3},
+    {id:2,title:'Statistics & Probability',topics:['Descriptive stats','Probability distributions','Hypothesis testing','A/B testing'],weeks:3},
+    {id:3,title:'Machine Learning',topics:['Supervised algorithms','Feature engineering','Model selection','Hyperparameter tuning'],weeks:4},
+    {id:4,title:'Data Visualization & BI',topics:['EDA','Tableau','Power BI','Storytelling with data'],weeks:2},
+    {id:5,title:'SQL & Databases',topics:['SQL basics','JOINs','Window functions','Query optimization'],weeks:2},
+    {id:6,title:'Deep Learning Basics',topics:['Neural networks','TensorFlow/PyTorch basics','Transfer learning'],weeks:3},
+    {id:7,title:'Data Science Projects',topics:['EDA project','ML project','Business problem capstone'],weeks:4},
+  ],
+  'Data Analyst': [
+    {id:1,title:'Excel & Spreadsheets',topics:['Excel fundamentals','VLOOKUP','Pivot tables','Charts','Formulas'],weeks:2},
+    {id:2,title:'SQL for Analytics',topics:['SQL basics','JOINs','Aggregations','Window functions','Subqueries'],weeks:3},
+    {id:3,title:'Python for Analysis',topics:['Python basics','Pandas','NumPy','EDA','Data cleaning'],weeks:3},
+    {id:4,title:'Data Visualization',topics:['Matplotlib','Seaborn','Power BI','Tableau','Dashboard design'],weeks:2},
+    {id:5,title:'Statistics for Analysts',topics:['Descriptive statistics','Correlation','Regression','Statistical thinking'],weeks:2},
+    {id:6,title:'Business Intelligence',topics:['KPIs','ETL basics','Data warehousing','Stakeholder reporting'],weeks:2},
+    {id:7,title:'Analyst Projects',topics:['Sales analysis','SQL reporting','BI dashboard','Final project'],weeks:3},
+  ],
+  'Full Stack Developer': [
+    {id:1,title:'HTML, CSS & Responsive Design',topics:['HTML5','CSS3','Flexbox','Grid','Responsive design'],weeks:2},
+    {id:2,title:'JavaScript & TypeScript',topics:['ES6+','DOM','Async/Await','TypeScript basics','OOP'],weeks:3},
+    {id:3,title:'Frontend Frameworks',topics:['React fundamentals','Hooks','State management','React Router','Next.js'],weeks:3},
+    {id:4,title:'Backend Development',topics:['Node.js','Express.js','REST APIs','Authentication','JWT'],weeks:3},
+    {id:5,title:'Databases',topics:['SQL','PostgreSQL','MongoDB','ORM','Database design'],weeks:2},
+    {id:6,title:'DevOps & Deployment',topics:['Git','Docker basics','CI/CD','Vercel/Netlify','Env management'],weeks:2},
+    {id:7,title:'Full Stack Projects',topics:['Frontend SPA','REST API','Full stack app','Capstone'],weeks:4},
+  ],
+  'Frontend Developer': [
+    {id:1,title:'HTML & CSS Mastery',topics:['HTML5 semantics','CSS3','Flexbox','Grid','Animations','Accessibility'],weeks:2},
+    {id:2,title:'JavaScript Deep Dive',topics:['ES6+','DOM manipulation','Events','Async JS','Modules'],weeks:3},
+    {id:3,title:'React & Ecosystem',topics:['Components','Hooks','Context API','React Router','Redux basics'],weeks:3},
+    {id:4,title:'Advanced Frontend',topics:['TypeScript','Performance','Code splitting','Testing','PWA'],weeks:3},
+    {id:5,title:'Tooling & Workflow',topics:['Webpack/Vite','npm','ESLint','Git workflow','DevTools'],weeks:1},
+    {id:6,title:'UI/UX Basics',topics:['Design principles','Figma basics','Responsive patterns','WCAG'],weeks:2},
+    {id:7,title:'Frontend Projects',topics:['Portfolio','React SPA','Full featured web app','Capstone'],weeks:3},
+  ],
+  'Backend Developer': [
+    {id:1,title:'Programming Fundamentals',topics:['Python/Java/Node.js','OOP','Data structures','Algorithms','Git'],weeks:3},
+    {id:2,title:'API Development',topics:['REST API design','FastAPI/Express','HTTP methods','Status codes','API docs'],weeks:3},
+    {id:3,title:'Databases',topics:['SQL','PostgreSQL','MongoDB','ORM','Database design','Query optimization'],weeks:3},
+    {id:4,title:'Authentication & Security',topics:['JWT','OAuth 2.0','Password hashing','HTTPS','Input validation'],weeks:2},
+    {id:5,title:'System Design',topics:['Microservices','Message queues','Caching','Load balancing','API gateway'],weeks:3},
+    {id:6,title:'DevOps Basics',topics:['Docker','CI/CD','Cloud deployment','Logging','Monitoring'],weeks:2},
+    {id:7,title:'Backend Projects',topics:['CRUD API','Auth system','Microservices project','Capstone'],weeks:3},
+  ],
+  'Cloud Engineer': [
+    {id:1,title:'Linux & Networking',topics:['Linux commands','Shell scripting','Networking fundamentals','TCP/IP','DNS'],weeks:2},
+    {id:2,title:'Cloud Fundamentals',topics:['Cloud concepts','IaaS/PaaS/SaaS','AWS core services','Azure basics','GCP'],weeks:3},
+    {id:3,title:'Compute & Storage',topics:['EC2/VMs','Auto-scaling','Load balancers','S3','Block storage','Cloud DB'],weeks:2},
+    {id:4,title:'Containers & Orchestration',topics:['Docker','Docker Compose','Kubernetes','Helm','Service mesh'],weeks:3},
+    {id:5,title:'DevOps & IaC',topics:['CI/CD pipelines','Terraform','Ansible','CloudFormation','Automation'],weeks:3},
+    {id:6,title:'Security & Monitoring',topics:['IAM','Security groups','SSL/TLS','Prometheus','Grafana','CloudWatch'],weeks:2},
+    {id:7,title:'Cloud Projects',topics:['Deploy web app','Set up CI/CD','Multi-tier architecture','Capstone'],weeks:3},
+  ],
+  'DevOps Engineer': [
+    {id:1,title:'Linux & Shell Scripting',topics:['Linux fundamentals','Bash scripting','File permissions','Process management'],weeks:2},
+    {id:2,title:'Git & Version Control',topics:['Git fundamentals','Branching strategies','GitFlow','Pull requests'],weeks:1},
+    {id:3,title:'Docker & Containers',topics:['Docker fundamentals','Dockerfile','Docker Compose','Container networking'],weeks:2},
+    {id:4,title:'Kubernetes',topics:['K8s architecture','Pods','Services','Deployments','ConfigMaps','Helm charts'],weeks:3},
+    {id:5,title:'CI/CD Pipelines',topics:['Jenkins','GitHub Actions','GitLab CI','Pipeline design','Testing in CI'],weeks:2},
+    {id:6,title:'Cloud & IaC',topics:['AWS/Azure/GCP basics','Terraform','Ansible','Infrastructure automation'],weeks:3},
+    {id:7,title:'Monitoring & Security',topics:['Prometheus','Grafana','ELK Stack','Alerting','DevSecOps'],weeks:2},
+    {id:8,title:'DevOps Projects',topics:['CI/CD pipeline','K8s deployment','Full DevOps pipeline','Capstone'],weeks:3},
+  ],
+  'Cybersecurity Engineer': [
+    {id:1,title:'Security Fundamentals',topics:['CIA triad','Security principles','Threat landscape','Risk management'],weeks:2},
+    {id:2,title:'Networking for Security',topics:['TCP/IP','DNS','HTTP/HTTPS','Firewalls','VPNs','Packet analysis'],weeks:3},
+    {id:3,title:'Cryptography',topics:['Symmetric encryption','Asymmetric encryption','PKI','Hashing','TLS/SSL'],weeks:2},
+    {id:4,title:'Ethical Hacking & Pentesting',topics:['Pentest phases','Nmap','Metasploit','Burp Suite','OWASP Top 10'],weeks:4},
+    {id:5,title:'Threats & Incident Response',topics:['Malware types','Social engineering','Incident response','SIEM','Log analysis'],weeks:3},
+    {id:6,title:'Web Security',topics:['OWASP','SQL injection','XSS','CSRF','Secure coding','Auth attacks'],weeks:2},
+    {id:7,title:'Security Projects',topics:['Home lab setup','Vulnerability assessment','CTF challenges','Security report'],weeks:3},
+  ],
+};
+
+// ── Build personalized syllabus from test result ──────────────────
+function buildPersonalizedSyllabus(career, testResult) {
+  const keyMap = {'Cybersecurity Analyst':'Cybersecurity Engineer','Machine Learning Engineer':'ML Engineer'};
+  const careerKey = keyMap[career] || career;
+  const template  = SYLLABUS_TEMPLATES[careerKey] || SYLLABUS_TEMPLATES['AI Engineer'];
+  const weakSet   = new Set(testResult.weak_topics || []);
+  const level     = testResult.level;
+
+  const modules = template.map(mod => {
+    const overlaps = mod.topics.filter(t =>
+      [...weakSet].some(w => t.toLowerCase().includes(w.toLowerCase()) || w.toLowerCase().includes(t.toLowerCase()))
+    );
+    const isWeak  = overlaps.length > 0;
+    const isFound = mod.id <= 2;
+    const priority = isWeak ? 'high' : isFound ? 'high' : 'medium';
+    const reason   = isWeak
+      ? `You scored below 60% in topics related to this module — prioritise it.`
+      : isFound
+        ? `Foundation module — complete this first regardless of level.`
+        : `Important for well-rounded expertise in ${career}.`;
+    return { ...mod, priority, reason };
+  });
+
+  if ((level === 'Expert' || level === 'Advanced') && weakSet.size === 0) {
+    modules.forEach(m => { if (m.id <= 2) { m.priority='medium'; m.reason='Likely have this — review quickly or skip if confident.'; } });
+  }
+
+  const sorted = [...modules].sort((a,b) => {
+    const p={high:0,medium:1,low:2};
+    return (p[a.priority]||1)-(p[b.priority]||1) || a.id-b.id;
+  });
+
+  return {
+    career, student_level:level, test_score:testResult.score,
+    total_weeks: modules.reduce((s,m)=>s+m.weeks,0),
+    recommended_order: sorted.map(m=>m.title),
+    weak_focus_modules: sorted.filter(m=>m.priority==='high').map(m=>m.title),
+    modules: sorted,
+  };
+}
+
+// ── Build real market outlook from CAREER_DEFINITIONS ─────────────
+function buildMarketOutlook(career, gradYear) {
+  const def  = CAREER_DEFINITIONS[career];
+  const mkt  = def ? def.market : {demand_3yr:7,demand_5yr:7.5,avg_salary_lpa:8,openings_monthly:5000,trend:'stable',top_companies:[]};
+  const d    = (gradYear - 2025) <= 2 ? mkt.demand_3yr : mkt.demand_5yr;
+  const label = d>=9.5?'Very High':d>=8.5?'High':d>=7?'Moderate':'Moderate';
+  const trendNote = mkt.trend==='growing'?'growing strongly':'stable';
+  return {
+    career, graduation_year:gradYear,
+    demand_3yr:mkt.demand_3yr, demand_5yr:mkt.demand_5yr,
+    avg_salary_lpa:mkt.avg_salary_lpa, openings_monthly:mkt.openings_monthly,
+    trend:mkt.trend, top_companies:mkt.top_companies,
+    outlook_label:label,
+    graduation_note:`When you graduate in ${gradYear}, the ${career} market is expected to be ${label.toLowerCase()} (demand: ${d}/10). The market is currently ${trendNote}. Approximately ${mkt.openings_monthly.toLocaleString()} openings/month in India today.`,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function goTo(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(screenId);
+  if(el){ el.classList.add('active'); el.scrollTop=0; }
+}
+
+function restart(){
+  Object.assign(STATE,{registration:null,skills:{},activeSkill:null,openCategory:'Programming',
+    predictions:null,testCareer:null,questions:[],answers:{},currentQ:0,testResult:null,syllabus:null,outlook:null});
+  goTo('s-onboard');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REGISTRATION
+// ═══════════════════════════════════════════════════════════════
+function onDegreeChange(v){
+  document.getElementById('degree-other-wrap').style.display = v==='Other'?'block':'none';
+  if(v!=='Other') document.getElementById('f-degree-other').value='';
+  updatePreview();
+}
+function onBranchChange(v){
+  document.getElementById('branch-other-wrap').style.display = v==='Other'?'block':'none';
+  if(v!=='Other') document.getElementById('f-branch-other').value='';
+  updatePreview();
+}
+function clearErr(id){ const el=document.getElementById(id); if(el) el.textContent=''; }
+function setErr(id,msg){ const el=document.getElementById(id); if(el) el.textContent=msg; }
+
+function updatePreview(){
+  const name   = document.getElementById('f-name').value.trim();
+  const college= document.getElementById('f-college').value.trim();
+  const deg    = document.getElementById('f-degree').value==='Other' ? document.getElementById('f-degree-other').value.trim() : document.getElementById('f-degree').value;
+  const br     = document.getElementById('f-branch').value==='Other' ? document.getElementById('f-branch-other').value.trim() : document.getElementById('f-branch').value;
+  const sy     = document.getElementById('f-start-year').value;
+  const gy     = document.getElementById('f-grad-year').value;
+  const yr     = document.getElementById('f-study-year').value;
+  if(!name && !college) return;
+  const lines=[];
+  if(name)    lines.push('👤 '+name);
+  if(college) lines.push('🏫 '+college);
+  if(deg)     lines.push('🎓 '+deg);
+  if(br)      lines.push('📚 '+br);
+  if(sy&&gy)  lines.push('📅 '+sy+' → '+gy+(yr?' · Year '+yr:''));
+  document.getElementById('preview-content').innerHTML=lines.join('<br>');
+  document.getElementById('reg-preview').style.display='block';
+}
+
+document.querySelectorAll('#s-register input, #s-register select').forEach(el=>{
+  el.addEventListener('input', updatePreview);
+  el.addEventListener('change', updatePreview);
+});
+
+function submitRegistration(){
+  const name   = document.getElementById('f-name').value.trim();
+  const college= document.getElementById('f-college').value.trim();
+  const degSel = document.getElementById('f-degree').value;
+  const deg    = degSel==='Other' ? document.getElementById('f-degree-other').value.trim() : degSel;
+  const brSel  = document.getElementById('f-branch').value;
+  const br     = brSel==='Other' ? document.getElementById('f-branch-other').value.trim() : brSel;
+  const sy     = parseInt(document.getElementById('f-start-year').value);
+  const gy     = parseInt(document.getElementById('f-grad-year').value);
+  const yr     = parseInt(document.getElementById('f-study-year').value);
+  let ok=true;
+  if(!name)   { setErr('e-name','Full name is required.'); ok=false; }
+  if(!college){ setErr('e-college','College name is required.'); ok=false; }
+  if(!deg)    { setErr('e-degree','Select or enter your degree.'); ok=false; }
+  if(!br)     { setErr('e-branch','Select or enter your branch.'); ok=false; }
+  if(!sy)     { setErr('e-startyear','Select start year.'); ok=false; }
+  if(!gy)     { setErr('e-gradyear','Select graduation year.'); ok=false; }
+  if(sy&&gy&&gy<=sy){ setErr('e-gradyear','Graduation year must be after start year.'); ok=false; }
+  if(!yr)     { setErr('e-studyyear','Select your current year.'); ok=false; }
+  if(!ok) return;
+  STATE.registration = {student_name:name,college_name:college,degree:deg,course_branch:br,college_start_year:sy,expected_graduation_year:gy,study_year:yr};
+  buildSkillScreen();
+  goTo('s-skills');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SKILL PICKER
+// ═══════════════════════════════════════════════════════════════
+const SKILLS_MAP = {
+  'Programming':  ['Python','JavaScript','TypeScript','Java','C++','Go','Rust','Kotlin','SQL','R'],
+  'Frontend':     ['React','Vue.js','Angular','Next.js','HTML/CSS','GraphQL','Tailwind CSS','Svelte'],
+  'Backend':      ['Node.js','Django','FastAPI','Spring Boot','Flask','REST APIs','Microservices'],
+  'ML / AI':      ['Machine Learning','Deep Learning','NLP','Computer Vision','TensorFlow','PyTorch','Scikit-learn','Hugging Face'],
+  'Data':         ['Pandas','Data Analysis','Statistics','Power BI','Tableau','Data Visualization'],
+  'DevOps/Cloud': ['Docker','Kubernetes','CI/CD','Linux','Terraform','AWS','Azure','GCP'],
+  'Mobile':       ['Flutter','React Native','Android (Java)','iOS (Swift)'],
+  'Database':     ['PostgreSQL','MongoDB','Redis','MySQL','Cassandra'],
+  'Security':     ['Cybersecurity','Networking','Ethical Hacking','OWASP'],
+  'Other':        ['Blockchain','Git','System Design','Agile/Scrum'],
+};
+const PROF_LABELS = ['','Beginner','Basic','Intermediate','Advanced','Expert'];
+
+function buildSkillScreen(){
+  const container = document.getElementById('skill-categories');
+  container.innerHTML='';
+  Object.entries(SKILLS_MAP).forEach(([cat,skills])=>{
+    const isOpen = cat===STATE.openCategory;
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="sec-lbl" onclick="toggleCat('${cat}')" style="cursor:pointer;display:flex;justify-content:space-between;padding-right:22px">
+        <span>${cat}</span><span style="color:var(--mu);font-size:13px" id="cat-arrow-${cat}">${isOpen?'▲':'▼'}</span>
+      </div>
+      <div class="tag-wrap" id="cat-tags-${cat}" style="display:${isOpen?'flex':'none'}">
+        ${skills.map(sk=>`<div class="stag${STATE.skills[sk]?'  on':''}" id="stag-${encodeURI(sk)}" onclick="toggleSkill('${sk}')">${STATE.skills[sk]?'★'.repeat(STATE.skills[sk])+' ':''}${sk}</div>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+  refreshSkillUI();
+}
+
+function toggleCat(cat){
+  STATE.openCategory = STATE.openCategory===cat ? null : cat;
+  document.querySelectorAll('[id^="cat-tags-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('[id^="cat-arrow-"]').forEach(el=>el.textContent='▼');
+  if(STATE.openCategory){
+    const tagsEl  = document.getElementById('cat-tags-'+STATE.openCategory);
+    const arrowEl = document.getElementById('cat-arrow-'+STATE.openCategory);
+    if(tagsEl)  tagsEl.style.display='flex';
+    if(arrowEl) arrowEl.textContent='▲';
+  }
+}
+
+function toggleSkill(sk){
+  if(STATE.skills[sk]){ delete STATE.skills[sk]; if(STATE.activeSkill===sk) STATE.activeSkill=null; }
+  else { STATE.skills[sk]=3; STATE.activeSkill=sk; }
+  buildSkillScreen();
+  showProfSetter();
+}
+
+function setProf(level){
+  if(!STATE.activeSkill) return;
+  STATE.skills[STATE.activeSkill]=level;
+  [1,2,3,4,5].forEach(i=>{ const el=document.getElementById('pd'+i); if(el) el.classList.toggle('on',i<=level); });
+  document.getElementById('prof-label').textContent=PROF_LABELS[level];
+  refreshSkillUI();
+}
+
+function showProfSetter(){
+  const setter=document.getElementById('prof-setter');
+  if(STATE.activeSkill && STATE.skills[STATE.activeSkill]){
+    setter.style.display='block';
+    document.getElementById('active-skill-name').textContent=STATE.activeSkill;
+    const lv=STATE.skills[STATE.activeSkill];
+    [1,2,3,4,5].forEach(i=>{ const el=document.getElementById('pd'+i); if(el) el.classList.toggle('on',i<=lv); });
+    document.getElementById('prof-label').textContent=PROF_LABELS[lv];
+  } else setter.style.display='none';
+}
+
+function refreshSkillUI(){
+  const count=Object.keys(STATE.skills).length;
+  const pill=document.getElementById('skill-count-pill');
+  pill.style.display=count>0?'inline-flex':'none';
+  pill.textContent=count+' selected';
+  const btn=document.getElementById('skills-btn');
+  btn.disabled=count<2;
+  btn.textContent=count<2?'Select at least 2 skills':'Predict My Career →';
+
+  // Selected chips
+  const wrap=document.getElementById('selected-skills-wrap');
+  const chips=document.getElementById('selected-chips');
+  if(count>0){
+    wrap.style.display='block';
+    chips.innerHTML=Object.entries(STATE.skills).map(([sk,lv])=>`
+      <div onclick="selectActiveSkill('${sk}')" style="padding:6px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;
+        background:${STATE.activeSkill===sk?'rgba(0,245,160,.12)':'rgba(124,58,237,.12)'};
+        border:1.5px solid ${STATE.activeSkill===sk?'#00F5A0':'#7C3AED'};
+        color:${STATE.activeSkill===sk?'#00F5A0':'#A78BFA'}">
+        ${sk} <span style="opacity:.55">${'★'.repeat(lv)}</span>
+      </div>`).join('');
+  } else wrap.style.display='none';
+}
+
+function selectActiveSkill(sk){ STATE.activeSkill=sk; showProfSetter(); refreshSkillUI(); }
+
+// ═══════════════════════════════════════════════════════════════
+// PREDICTION FLOW
+// ═══════════════════════════════════════════════════════════════
+const RANK_COLORS=['#7C3AED','#A78BFA','#00F5A0','#60A5FA','#FFB547'];
+const GAP_COLORS={critical:'#FF5C8A',recommended:'#FFB547',optional:'#00F5A0'};
+const WHY_ICONS={branch_match:'🎓',skill_strength:'⚡',quiz_performance:'📝',market_demand:'📈'};
+
+async function runPrediction(){
+  document.getElementById('load-text').textContent='Calculating your career match…';
+  goTo('s-loading');
+  // Small delay so loading screen renders
+  await new Promise(r=>setTimeout(r,600));
+
+  // Try real backend first; fall back to client-side engine
+  let predictions = null;
+  if (!USE_MOCK) {
+    try {
+      const reg = STATE.registration;
+      const profile = {
+        study_year: reg.study_year,
+        expected_graduation_year: reg.expected_graduation_year,
+        college_name: reg.college_name,
+        degree: reg.degree,
+        course_branch: reg.course_branch,
+      };
+      const skillList = Object.entries(STATE.skills).map(([name,proficiency])=>({name,proficiency}));
+      const endpoint = reg.study_year === 4 ? '/predict/senior' : '/predict/junior';
+      const body = reg.study_year === 4
+        ? {user_id:'student_001', year:4, academic_profile:profile, skills:skillList, top_n:10}
+        : {user_id:'student_001', year:reg.study_year, academic_profile:profile, skills:skillList,
+           quiz_answers:[], quiz_score_pct:75, top_n:10};
+      const res = await fetch(API_BASE + endpoint, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        predictions = data.predictions || null;
+      }
+    } catch(e) {
+      console.info('Running in offline mode — using built-in prediction engine');
+    }
+  }
+
+  // Always use real client-side engine (never fall back to MOCK_PREDS)
+  if (!predictions || predictions.length === 0) {
+    predictions = computeCareerPredictions(STATE.skills);
+  }
+
+  STATE.predictions = predictions;
+  buildPredictionScreen();
+  goTo('s-prediction');
+}
+
+function buildPredictionScreen(){
+  const reg  = STATE.registration;
+  const preds= STATE.predictions;
+  const top  = preds[0];
+  document.getElementById('pred-sub').textContent=`${reg.student_name} · ${reg.degree}`;
+  document.getElementById('start-test-btn').textContent=`Take the ${top.role} Test →`;
+
+  // Rings
+  document.getElementById('pred-rings').innerHTML=`
+    ${svgRing(top.confidence_pct,'#7C3AED','#00F5A0','Match')}
+    ${svgRing(top.match_score,'#00F5A0','#7C3AED','Skill fit')}`;
+
+  // Best career card
+  document.getElementById('best-career-card').innerHTML=`
+    <div style="font-size:10.5px;color:var(--mu);font-weight:700;letter-spacing:1.4px;margin-bottom:9px">🏆 BEST CAREER FOR YOU</div>
+    <div class="syne w800" style="font-size:26px;background:linear-gradient(130deg,#A78BFA,#00F5A0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px">${top.role}</div>
+    <div class="syne w800" style="font-size:28px;color:#00F5A0;margin-bottom:10px">${top.confidence_pct}% Match</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <span class="pill pm">↑ ${top.trend==='growing'?'Growing':'Stable'}</span>
+      <span class="pill pv">₹${top.avg_salary_lpa}L avg</span>
+      <span class="pill pa">${top.demand_3yr}/10 demand</span>
+    </div>`;
+
+  // Why list
+  document.getElementById('why-list').innerHTML=top.why_recommended.map((w,i)=>`
+    <div class="why-item" style="${i===top.why_recommended.length-1?'border-bottom:none':''}">
+      <div style="font-size:18px;flex-shrink:0;margin-top:1px">${WHY_ICONS[w.factor]||'💼'}</div>
+      <div style="font-size:13px;color:rgba(240,246,255,.85);line-height:1.6">${w.reason}</div>
+    </div>`).join('');
+
+  // All predictions
+  document.getElementById('all-preds').innerHTML=preds.map((p,i)=>{
+    const col=RANK_COLORS[i]||'#64748B';
+    const gaps = p.skill_gap.slice(0,3).map(g=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--br)">
+        <div style="width:7px;height:7px;border-radius:50%;background:${GAP_COLORS[g.priority]||'#00F5A0'};flex-shrink:0"></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${g.skill}</div>
+          <div style="font-size:11px;color:var(--mu);margin-top:3px">Level ${g.current_level}→${g.required_level} · ~${g.estimated_weeks}wk</div></div>
+      </div>`).join('');
+    return `
+    <div class="pred-card" id="pred-${i}" onclick="togglePred(${i})">
+      <div class="pred-hdr">
+        <div class="pred-num" style="background:${col}22;color:${col}">#${i+1}</div>
+        <div class="pred-role">${p.role}</div>
+        <div class="pred-conf" style="color:${col}">${p.confidence_pct}%</div>
+        <div style="margin-left:6px;color:var(--mu);font-size:13px" id="pred-arrow-${i}">▼</div>
+      </div>
+      <div class="cbar"><div class="cbar-fill" style="width:${p.confidence_pct}%;background:${col}"></div></div>
+      <div class="pred-body pred-expand" id="pred-body-${i}">
+        <div class="stat-row" style="margin:10px 0 8px">
+          <div class="stat-c"><div class="stat-v" style="color:#00F5A0">${p.match_score}%</div><div class="stat-k">Skill fit</div></div>
+          <div class="stat-c"><div class="stat-v" style="color:#A78BFA">${p.demand_3yr}/10</div><div class="stat-k">Demand 3yr</div></div>
+          <div class="stat-c"><div class="stat-v" style="color:#FFB547">₹${p.avg_salary_lpa}L</div><div class="stat-k">Salary</div></div>
+          <div class="stat-c"><div class="stat-v" style="color:#60A5FA">${p.openings_monthly?.toLocaleString()}</div><div class="stat-k">Jobs/mo</div></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:${p.skill_gap.length>0?'10px':'0'}">
+          ${p.top_companies.map(c=>`<div style="padding:5px 10px;border-radius:8px;font-size:12px;background:rgba(255,255,255,.05);border:1px solid var(--br);color:var(--mu)">${c}</div>`).join('')}
+        </div>
+        ${p.skill_gap.length>0?`<div style="font-size:11px;color:var(--mu);font-weight:700;letter-spacing:1px;margin-bottom:8px">SKILL GAPS</div>${gaps}`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePred(i){
+  const card=document.getElementById('pred-'+i);
+  const arrow=document.getElementById('pred-arrow-'+i);
+  card.classList.toggle('open');
+  arrow.textContent=card.classList.contains('open')?'▲':'▼';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SVG RINGS
+// ═══════════════════════════════════════════════════════════════
+function svgRing(value, color1, color2, label, size=126){
+  const r=(size-14)/2;const circ=2*Math.PI*r;const fill=(value/100)*circ;
+  const id='rg-'+label.replace(/\s/,'');
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+  <svg width="${size}" height="${size}">
+    <defs><linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/>
+    </linearGradient></defs>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="10"
+      stroke-dasharray="${fill} ${circ}" stroke-linecap="round"
+      style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray 1s ease"/>
+    <text x="50%" y="46%" text-anchor="middle" dy="0.35em" fill="white" font-size="19" font-weight="800" font-family="Syne" font-variant-numeric="tabular-nums">${Math.round(value)}%</text>
+    <text x="50%" y="70%" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="9.5" font-family="DM Sans">${label}</text>
+  </svg></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CAREER TEST
+// ═══════════════════════════════════════════════════════════════
+async function startCareerTest(){
+  STATE.testCareer = STATE.predictions[0].role;
+  document.getElementById('load-text').textContent=`Loading ${STATE.testCareer} assessment…`;
+  goTo('s-loading');
+  await new Promise(r=>setTimeout(r,600));
+
+  // Try backend first, fall back to real local question bank
+  let questions = null;
+  if (!USE_MOCK) {
+    try {
+      const res = await fetch(API_BASE + '/quiz/career-test', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({career: STATE.testCareer, student_id:'student_001'})
+      });
+      if (res.ok) {
+        const data = await res.json();
+        questions = data.questions || null;
+      }
+    } catch(e) {
+      console.info('Running in offline mode — using built-in question bank');
+    }
+  }
+
+  // Always use real question bank (never placeholder mockQuestions)
+  if (!questions || questions.length === 0) {
+    questions = getCareerQuestions(STATE.testCareer);
+  }
+
+  STATE.questions = questions;
+  STATE.answers = {};
+  STATE.currentQ = 0;
+  document.getElementById('test-title').textContent = STATE.testCareer + ' Test';
+  renderQ();
+  goTo('s-test');
+}
+
+function renderQ(){
+  const total=STATE.questions.length;
+  const qi=STATE.currentQ;
+  const q=STATE.questions[qi];
+  const answered=Object.keys(STATE.answers).length;
+  const pct=Math.round(qi/total*100);
+  document.getElementById('test-sub').textContent=`Question ${qi+1} of ${total} · ${answered} answered`;
+  document.getElementById('test-count-pill').textContent=`${answered}/${total}`;
+  document.getElementById('test-prog-fill').style.width=pct+'%';
+  document.getElementById('test-prog-lbl').textContent=pct+'%';
+  document.getElementById('q-topic-pill').textContent=q.topic;
+  document.getElementById('q-diff-stars').textContent='★'.repeat(q.difficulty)+' difficulty';
+  document.getElementById('q-text').textContent=q.question;
+  document.getElementById('confirm-box').style.display='none';
+
+  // Options
+  const chosen=STATE.answers[q.id];
+  document.getElementById('q-options').innerHTML=q.options.map((opt,i)=>`
+    <div class="qopt${chosen===i?' sel':''}" id="opt-${i}" onclick="selectOpt(${i})">
+      <div class="qletter">${['A','B','C','D'][i]}</div>
+      <span style="flex:1">${opt}</span>
+      ${chosen===i?'<span style="font-size:16px;margin-left:auto">✓</span>':''}
+    </div>`).join('');
+
+  // Dots
+  document.getElementById('q-dots').innerHTML=STATE.questions.map((qq,i)=>`
+    <div class="qdot${i===qi?' current':STATE.answers[qq.id]!==undefined?' answered':''}" onclick="jumpQ(${i})">${i+1}</div>`).join('');
+
+  // Prev/Next/Submit buttons
+  document.getElementById('prev-btn').disabled=qi===0;
+  document.getElementById('prev-btn').style.opacity=qi===0?.4:1;
+  if(qi===total-1){
+    document.getElementById('next-btn').style.display='none';
+    document.getElementById('submit-btn').style.display='block';
+  } else {
+    document.getElementById('next-btn').style.display='block';
+    document.getElementById('submit-btn').style.display='none';
+  }
+}
+
+function selectOpt(idx){
+  const q=STATE.questions[STATE.currentQ];
+  STATE.answers[q.id]=idx;
+  renderQ();
+}
+function nextQ(){ if(STATE.currentQ<STATE.questions.length-1){ STATE.currentQ++; renderQ(); } }
+function prevQ(){ if(STATE.currentQ>0){ STATE.currentQ--; renderQ(); } }
+function jumpQ(i){ STATE.currentQ=i; renderQ(); }
+
+function handleSubmitTest(){
+  const unanswered=STATE.questions.length-Object.keys(STATE.answers).length;
+  if(unanswered>0){
+    document.getElementById('confirm-msg').textContent=`⚠️ ${unanswered} question${unanswered!==1?'s':''} unanswered`;
+    document.getElementById('confirm-box').style.display='block';
+    return;
+  }
+  doSubmitTest();
+}
+async function doSubmitTest(){
+  document.getElementById('load-text').textContent='Calculating your results…';
+  goTo('s-loading');
+  await new Promise(r=>setTimeout(r,700));
+
+  // ── Score against real answer keys ─────────────────────────────
+  const totalMarks = 20;
+  let correct = 0;
+  const topicCorrect = {};
+  const topicTotal   = {};
+
+  STATE.questions.forEach(q => {
+    const topic = q.topic || 'General';
+    topicTotal[topic]   = (topicTotal[topic]   || 0) + 1;
+    topicCorrect[topic] = (topicCorrect[topic] || 0);
+    const chosen = STATE.answers[q.id];
+    const rightAns = (q.answer !== undefined) ? q.answer : -1;
+    if (chosen !== undefined && chosen === rightAns) {
+      correct++;
+      topicCorrect[topic]++;
+    }
+  });
+
+  const scorePct = Math.round(correct / totalMarks * 100 * 10) / 10;
+
+  // ── Level calculation ──────────────────────────────────────────
+  let level, levelDesc;
+  if (correct >= 18) { level='Expert';       levelDesc='Outstanding! You have expert-level knowledge. Focus on real-world projects and advanced research.'; }
+  else if (correct >= 15) { level='Advanced';    levelDesc='Strong foundation for this career. Improve a few advanced topics to become fully job-ready.'; }
+  else if (correct >= 11) { level='Intermediate';levelDesc='Good progress! You have a working knowledge base but need to strengthen key areas.'; }
+  else if (correct >= 6)  { level='Beginner';    levelDesc='Just beginning your journey. Follow the full learning roadmap to build a solid foundation.'; }
+  else                    { level='Novice';      levelDesc='Just beginning your journey. Follow the full learning roadmap to build a solid foundation.'; }
+
+  // ── Topic-wise performance ─────────────────────────────────────
+  const topicScores = Object.keys(topicTotal).map(topic => {
+    const tot = topicTotal[topic];
+    const cor = topicCorrect[topic] || 0;
+    const pct = Math.round(cor / tot * 100 * 10) / 10;
+    return { topic, correct: cor, total: tot, score_pct: pct, is_weak: pct < 60 };
+  }).sort((a,b) => a.score_pct - b.score_pct);
+
+  const strongTopics = topicScores.filter(t => !t.is_weak).map(t => t.topic);
+  const weakTopics   = topicScores.filter(t =>  t.is_weak).map(t => t.topic);
+
+  STATE.testResult = {
+    career: STATE.testCareer,
+    score: correct,
+    total_marks: totalMarks,
+    score_pct: scorePct,
+    level, level_description: levelDesc,
+    topic_scores: topicScores,
+    strong_topics: strongTopics,
+    weak_topics: weakTopics,
+    passed: correct >= 11,
+  };
+
+  // ── Syllabus — real data from CAREER_DEFINITIONS + weak areas ─
+  STATE.syllabus   = buildPersonalizedSyllabus(STATE.testCareer, STATE.testResult);
+  STATE.outlook    = buildMarketOutlook(STATE.testCareer, STATE.registration.expected_graduation_year);
+
+  buildResultsScreen();
+  buildDashboard();
+  goTo('s-results');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEST RESULTS SCREEN
+// ═══════════════════════════════════════════════════════════════
+const LEVEL_COLORS={Expert:'#00F5A0',Advanced:'#7C3AED',Intermediate:'#60A5FA',Beginner:'#FFB547',Novice:'#FF5C8A'};
+
+function buildResultsScreen(){
+  const tr=STATE.testResult;
+  const lc=LEVEL_COLORS[tr.level]||'#7C3AED';
+  document.getElementById('results-career-title').textContent=STATE.testCareer;
+
+  document.getElementById('score-hero').innerHTML=`
+    <div class="aurora-wrap" style="top:-130px;opacity:.5"><div class="a1"></div><div class="a2"></div></div>
+    <div style="position:relative;z-index:1">
+      <div class="syne w800" style="font-size:80px;line-height:1;font-variant-numeric:tabular-nums;color:${lc};text-shadow:0 0 80px ${lc}55">
+        ${tr.score}<span style="font-size:36px;color:rgba(240,246,255,.4)">/20</span>
+      </div>
+      <div style="color:var(--mu);font-size:13px;margin-top:6px">Score out of 20 marks</div>
+      <div style="display:inline-flex;align-items:center;gap:8px;margin:14px auto;padding:12px 20px;border-radius:16px;background:${lc}15;border:1.5px solid ${lc}50">
+        <div style="width:10px;height:10px;border-radius:50%;background:${lc}"></div>
+        <div class="syne w800" style="font-size:20px;color:${lc}">${tr.level}</div>
+      </div>
+      <div style="font-size:13px;color:rgba(240,246,255,.75);line-height:1.7;max-width:300px;margin:0 auto">${tr.level_description}</div>
+    </div>`;
+
+  document.getElementById('score-stats').innerHTML=`
+    <div class="stat-c"><div class="stat-v" style="color:#00F5A0">${tr.score}/${tr.total_marks}</div><div class="stat-k">Score</div></div>
+    <div class="stat-c"><div class="stat-v" style="color:#A78BFA">${tr.score_pct}%</div><div class="stat-k">Percentage</div></div>
+    <div class="stat-c"><div class="stat-v" style="color:${tr.passed?'#00F5A0':'#FF5C8A'}">${tr.passed?'Pass':'Fail'}</div><div class="stat-k">Status</div></div>`;
+
+  document.getElementById('topic-list').innerHTML=tr.topic_scores.map((ts,i)=>{
+    const col=ts.is_weak?'#FF5C8A':ts.score_pct>=80?'#00F5A0':'#FFB547';
+    return `<div class="topic-row" style="${i===tr.topic_scores.length-1?'border-bottom:none':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+        <div style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px">
+          ${ts.is_weak?'<span style="font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,92,138,.15);color:#FF5C8A;font-weight:700">WEAK</span>':''}
+          ${ts.topic}
+        </div>
+        <div style="font-size:13px;font-weight:700;color:${col};font-variant-numeric:tabular-nums">${ts.correct}/${ts.total}</div>
+      </div>
+      <div style="height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden">
+        <div style="height:5px;border-radius:99px;width:${ts.score_pct}%;background:${col};transition:width .8s ease"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const sw=document.getElementById('strengths-weaknesses');
+  sw.innerHTML='';
+  if(tr.strong_topics.length>0){
+    sw.innerHTML+=`<div style="flex:1;padding:12px;background:rgba(0,245,160,.07);border:1px solid rgba(0,245,160,.2);border-radius:14px">
+      <div style="font-size:11px;color:#00F5A0;font-weight:700;margin-bottom:7px;letter-spacing:1px">✅ STRONG</div>
+      ${tr.strong_topics.map(t=>`<div style="font-size:12px;margin-bottom:3px">• ${t}</div>`).join('')}
+    </div>`;
+  }
+  if(tr.weak_topics.length>0){
+    sw.innerHTML+=`<div style="flex:1;padding:12px;background:rgba(255,92,138,.07);border:1px solid rgba(255,92,138,.2);border-radius:14px">
+      <div style="font-size:11px;color:#FF5C8A;font-weight:700;margin-bottom:7px;letter-spacing:1px">⚠️ IMPROVE</div>
+      ${tr.weak_topics.map(t=>`<div style="font-size:12px;margin-bottom:3px">• ${t}</div>`).join('')}
+    </div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function buildDashboard(){
+  const reg=STATE.registration;
+  const tr=STATE.testResult;
+  const syl=STATE.syllabus;
+  const out=STATE.outlook;
+  const top=STATE.predictions[0];
+  const lc=LEVEL_COLORS[tr.level]||'#7C3AED';
+  document.getElementById('dash-sub').textContent=`${reg.student_name} · ${STATE.testCareer}`;
+
+  // Summary strip
+  document.getElementById('dash-strip').innerHTML=[
+    [STATE.testCareer,'Career','#7C3AED'],
+    [top.confidence_pct+'%','Match','#00F5A0'],
+    [tr.score+'/20','Score','#FFB547'],
+    [tr.level,'Level',lc],
+  ].map(([v,k,c])=>`<div class="sum-chip"><div class="syne w800" style="font-size:13px;color:${c}">${v}</div><div style="font-size:10px;color:var(--mu);margin-top:2px">${k}</div></div>`).join('');
+
+  // ── ROADMAP TAB ──────────────────────────────────────────────
+  document.getElementById('tab-roadmap').innerHTML=`
+    <div style="padding:14px 22px 6px">
+      <div style="font-size:11px;color:var(--mu);font-weight:700;letter-spacing:1px;margin-bottom:8px">PERSONALIZED LEARNING PATH</div>
+      <div style="font-size:13px;color:rgba(240,246,255,.75);line-height:1.65">Based on your <b style="color:var(--w)">${tr.level}</b> level (${tr.score}/20) and weak topics:</div>
+    </div>
+    ${syl.weak_focus_modules.length>0?`<div style="margin:4px 22px 10px;padding:12px 15px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.25);border-radius:14px">
+      <div style="font-size:12px;color:#FFB547;font-weight:700;margin-bottom:6px">⚡ PRIORITISE FIRST</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${syl.weak_focus_modules.map(m=>`<span class="pill pa" style="font-size:11px">${m}</span>`).join('')}</div>
+    </div>`:''}
+    ${syl.modules.map(mod=>{
+      const isHigh=mod.priority==='high';
+      return `<div class="phase-c">
+        <div class="phase-hdr">
+          <div class="phase-num" style="background:${isHigh?'rgba(255,181,71,.2)':'rgba(124,58,237,.18)'};color:${isHigh?'#FFB547':'#A78BFA'}">${mod.id}</div>
+          <div style="flex:1"><div class="phase-title">${mod.title}</div><div class="phase-wk">${mod.weeks} weeks · ${isHigh?'🔴 High priority':'🟡 Medium priority'}</div></div>
+        </div>
+        <div class="phase-body">
+          <div style="font-size:12px;color:var(--mu);margin-bottom:8px;line-height:1.5">${mod.reason}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">${(mod.topics||[]).map(t=>`<span class="pill pv" style="font-size:10px;padding:3px 8px">${t}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin:4px 22px 0;padding:15px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:18px;text-align:center;margin-bottom:12px">
+      <div style="font-size:24px;margin-bottom:8px">💬</div>
+      <div style="font-size:13px;color:rgba(240,246,255,.8);line-height:1.75">Total roadmap: <b style="color:var(--w)">${syl.total_weeks} weeks</b> at 2h/day. Consistency beats intensity — 2 hours every day × ${syl.total_weeks} weeks = your career goal.</div>
+    </div>`;
+
+  // ── MARKET TAB ───────────────────────────────────────────────
+  document.getElementById('tab-market').innerHTML=`
+    <div style="padding:14px 22px 6px"><div style="font-size:11px;color:var(--mu);font-weight:700;letter-spacing:1px">MARKET OUTLOOK AT YOUR GRADUATION</div></div>
+    <div style="margin:0 22px 14px;padding:18px;background:linear-gradient(135deg,rgba(0,245,160,.1),rgba(0,0,0,0));border:1.5px solid rgba(0,245,160,.25);border-radius:20px">
+      <div class="syne w800" style="font-size:18px;margin-bottom:4px">${STATE.testCareer}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="pill pm" style="font-size:14px;padding:8px 16px">${out.outlook_label} Demand</span>
+        <span style="font-size:13px;color:var(--mu)">Class of ${out.graduation_year}</span>
+      </div>
+      <div style="font-size:13px;color:rgba(240,246,255,.8);line-height:1.7">${out.graduation_note}</div>
+    </div>
+    <div style="margin:0 22px 14px">
+      <div class="stat-row">
+        <div class="stat-c"><div class="stat-v" style="color:#FFB547">₹${out.avg_salary_lpa}L</div><div class="stat-k">Avg salary</div></div>
+        <div class="stat-c"><div class="stat-v" style="color:#A78BFA">${out.demand_3yr}/10</div><div class="stat-k">Demand 3yr</div></div>
+        <div class="stat-c"><div class="stat-v" style="color:#00F5A0">${out.demand_5yr}/10</div><div class="stat-k">Demand 5yr</div></div>
+        <div class="stat-c"><div class="stat-v" style="color:#60A5FA">${out.openings_monthly?.toLocaleString()}</div><div class="stat-k">Jobs/mo</div></div>
+      </div>
+    </div>
+    <div class="sec-lbl">TOP HIRING COMPANIES</div>
+    <div style="padding:0 22px 14px;display:flex;flex-wrap:wrap;gap:7px">
+      ${out.top_companies.map(c=>`<div style="padding:6px 12px;border-radius:9px;font-size:12px;font-weight:500;background:rgba(255,255,255,.05);border:1px solid var(--br);color:var(--mu)">${c}</div>`).join('')}
+    </div>`;
+
+  // ── GAPS TAB ─────────────────────────────────────────────────
+  const gapItems=top.skill_gap.map((g,i)=>{
+    const gc=GAP_COLORS[g.priority]||'#00F5A0';
+    return `<div class="gap-row" style="${i===top.skill_gap.length-1?'border-bottom:none':''}">
+      <div class="gap-dot" style="background:${gc}"></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+          <div style="font-size:13px;font-weight:600">${g.skill}</div>
+          <span class="pill ${g.priority==='critical'?'pr':g.priority==='recommended'?'pa':'pm'}" style="font-size:10px;padding:2px 7px">${g.priority}</span>
+        </div>
+        <div style="font-size:11px;color:var(--mu)">Level ${g.current_level}→${g.required_level} · ~${g.estimated_weeks} weeks to close</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('tab-gaps').innerHTML=`
+    <div style="padding:14px 22px 6px"><div style="font-size:11px;color:var(--mu);font-weight:700;letter-spacing:1px">SKILL GAPS FOR ${STATE.testCareer.toUpperCase()}</div></div>
+    ${top.skill_gap.length>0
+      ?`<div style="margin:0 22px 14px;border-radius:18px;overflow:hidden;background:var(--gl);border:1px solid var(--br);padding:0 16px">${gapItems}</div>`
+      :`<div style="text-align:center;padding:40px;color:var(--mu);font-size:14px">🎉 No critical skill gaps detected.</div>`}
+    ${tr.weak_topics.length>0?`
+    <div class="sec-lbl">TOPICS TO IMPROVE (from test)</div>
+    <div style="margin:0 22px 14px;padding:14px;background:rgba(255,92,138,.07);border:1px solid rgba(255,92,138,.2);border-radius:16px">
+      ${tr.weak_topics.map(t=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,92,138,.1);font-size:13px">
+        <span style="color:#FF5C8A">⚠️</span><span>${t}</span><span style="margin-left:auto;font-size:12px;color:var(--mu)">Below 60%</span>
+      </div>`).join('')}
+    </div>`:''}`;
+
+  // ── SUMMARY TAB ──────────────────────────────────────────────
+  document.getElementById('tab-summary').innerHTML=`
+    <div style="margin:14px 22px 12px;padding:18px;background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(0,245,160,.04));border:1.5px solid rgba(124,58,237,.3);border-radius:20px">
+      <div style="font-size:11px;color:var(--mu);font-weight:700;letter-spacing:1px;margin-bottom:10px">STUDENT PROFILE</div>
+      ${[['👤',reg.student_name],['🏫',reg.college_name],['🎓',reg.degree+' · '+reg.course_branch],['📅',`${reg.college_start_year} → ${reg.expected_graduation_year} · Year ${reg.study_year}`]].map(([ic,v])=>`<div style="display:flex;gap:10px;padding:5px 0;font-size:13px;color:rgba(240,246,255,.85)"><span style="width:20px;flex-shrink:0">${ic}</span><span>${v}</span></div>`).join('')}
+    </div>
+    <div class="sec-lbl">CAREER RECOMMENDATION</div>
+    <div style="margin:0 22px 12px;padding:16px;background:var(--gl);border:1px solid var(--br);border-radius:16px">
+      <div class="syne w800" style="font-size:20px;color:#7C3AED;margin-bottom:4px">${STATE.testCareer}</div>
+      <div class="syne w800" style="font-size:24px;color:#00F5A0">${top.confidence_pct}% Match</div>
+    </div>
+    <div class="sec-lbl">ASSESSMENT RESULTS</div>
+    <div style="margin:0 22px 12px;padding:16px;background:var(--gl);border:1px solid var(--br);border-radius:16px">
+      ${[['Score',tr.score+'/20','#00F5A0'],['Level',tr.level,lc],['Status',tr.passed?'Passed ✓':'Not passed',tr.passed?'#00F5A0':'#FF5C8A']].map(([k,v,c])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--br);font-size:13px"><span style="color:var(--mu)">${k}</span><span style="color:${c};font-weight:700">${v}</span></div>`).join('')}
+    </div>
+    <div class="sec-lbl">STRENGTHS & WEAKNESSES</div>
+    <div style="display:flex;gap:10px;padding:0 22px 14px">
+      ${tr.strong_topics.length>0?`<div style="flex:1;padding:12px;background:rgba(0,245,160,.07);border:1px solid rgba(0,245,160,.2);border-radius:14px"><div style="font-size:11px;color:#00F5A0;font-weight:700;margin-bottom:7px">✅ STRONG</div>${tr.strong_topics.map(t=>`<div style="font-size:12px;margin-bottom:3px">• ${t}</div>`).join('')}</div>`:''}
+      ${tr.weak_topics.length>0?`<div style="flex:1;padding:12px;background:rgba(255,92,138,.07);border:1px solid rgba(255,92,138,.2);border-radius:14px"><div style="font-size:11px;color:#FF5C8A;font-weight:700;margin-bottom:7px">⚠️ IMPROVE</div>${tr.weak_topics.map(t=>`<div style="font-size:12px;margin-bottom:3px">• ${t}</div>`).join('')}</div>`:''}
+    </div>`;
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+</script>
+</body>
+</html>
